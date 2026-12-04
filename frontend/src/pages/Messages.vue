@@ -2721,7 +2721,7 @@ export default {
         if (input && input.focus) {
           input.focus()
         }
-        self.refreshChatSearch(false)
+        self.refreshChatSearch(true)
       })
     },
     closeChatSearch() {
@@ -2731,6 +2731,10 @@ export default {
       this.chatSearchServerResults = []
       this.chatSearchIndex = 0
       this.chatSearchActiveName = ''
+      if (this.chatSearchDebounceTimer) {
+        window.clearTimeout(this.chatSearchDebounceTimer)
+        this.chatSearchDebounceTimer = null
+      }
     },
     onChatSearchInput(value) {
       if (this.chatSearchDebounceTimer) {
@@ -2738,10 +2742,16 @@ export default {
         this.chatSearchDebounceTimer = null
       }
       this.chatSearchText = String(value || '')
+      this.chatSearchIndex = 0
+      this.chatSearchActiveName = ''
+      if (!String(this.chatSearchText || '').trim()) {
+        this.chatSearchMatches = []
+        this.chatSearchServerResults = []
+      }
       var self = this
       this.chatSearchDebounceTimer = window.setTimeout(function() {
         self.chatSearchDebounceTimer = null
-        self.refreshChatSearch(false)
+        self.refreshChatSearch(true)
       }, 150)
     },
     refreshChatSearch(scroll) {
@@ -2750,31 +2760,55 @@ export default {
         this.chatSearchMatches = []
         this.chatSearchServerResults = []
         this.chatSearchIndex = 0
+        this.chatSearchActiveName = ''
         return
       }
       var self = this
       apiGet('/api/method/backend_custom_app.api.messages.search_messages?group=' + encodeURIComponent(this.activeGroup.name) + '&query=' + encodeURIComponent(term) + '&limit=20&offset=0').then(function(res) {
-        var rows = res && res.message ? res.message : []
-        var matches = []
-        var serverResults = []
+        var rows = res ? res : []
+        var loadedNames = []
         var i = 0
-        while (i < rows.length) {
-          var r = rows[i]
-          matches.push(r.name)
-          serverResults.push(r)
+        while (i < self.messages.length) {
+          var loadedName = self.messages[i] ? self.messages[i].name : ''
+          if (loadedName) {
+            loadedNames.push(loadedName)
+          }
           i = i + 1
         }
+        var serverResults = []
+        i = 0
+        while (i < rows.length) {
+          serverResults.push(rows[i])
+          i = i + 1
+        }
+        serverResults.reverse()
+        var matches = []
+        var visibleServerResults = []
+        i = 0
+        while (i < serverResults.length) {
+          var r = serverResults[i]
+          var name = r.name || ''
+          if (name && loadedNames.indexOf(name) >= 0) {
+            matches.push(name)
+            visibleServerResults.push(r)
+          }
+          i = i + 1
+        }
+        self.chatSearchServerResults = visibleServerResults
         self.chatSearchMatches = matches
-        self.chatSearchServerResults = serverResults
-        self.chatSearchIndex = 0
+        self.chatSearchIndex = matches.length - 1
+        self.chatSearchActiveName = ''
         if (scroll && matches.length > 0) {
-          self.scrollToChatMatch()
+          self.$nextTick(function() {
+            self.scrollToChatMatch()
+          })
         }
       }).catch(function(e) {
         console.error('Search error:', e)
         self.chatSearchMatches = []
         self.chatSearchServerResults = []
         self.chatSearchIndex = 0
+        self.chatSearchActiveName = ''
       })
     },
     moveChatSearch(delta) {

@@ -108,6 +108,7 @@
         placeholder="Search in this chat"
         v-bind:value="searchText"
         v-on:input="$emit('update:searchText', $event.target.value)"
+        v-on:keydown="onSearchKeydown"
       />
       <span class="chat-search-count">{{ searchCount ? searchIndex + 1 + ' of ' + searchCount : '0 of 0' }}</span>
       <button type="button" class="chat-search-btn" aria-label="Previous match" title="Previous match" v-bind:disabled="searchCount === 0" v-on:click="$emit('search-prev')">↑</button>
@@ -283,6 +284,20 @@ export default {
   methods: {
     toggleCallMenu() {
       this.callMenuOpen = !this.callMenuOpen
+    },
+    onSearchKeydown(event) {
+      if (!event || event.key !== 'Enter') {
+        return
+      }
+      if (event.isComposing) {
+        return
+      }
+      event.preventDefault()
+      if (event.shiftKey) {
+        this.$emit('search-prev')
+        return
+      }
+      this.$emit('search-next')
     },
     onDocumentClick(event) {
       if (!this.callMenuOpen || !this.$refs.callMenu) {
@@ -673,16 +688,21 @@ html[data-theme="dark"] .round-icon-btn-active {
   border-color: #7c6ee6;
 }
 .chat-search-count {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--qb-muted, #64748b);
   font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .chat-search-btn {
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   box-sizing: border-box;
   border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 999px;
@@ -741,12 +761,24 @@ html[data-theme="dark"] .msg-match-current {
     right: 8px;
     top: 8px;
     z-index: 5;
-    height: 44px;
+    min-height: 44px;
+    max-width: calc(100vw - 16px);
     padding: 0 8px;
+    flex-wrap: wrap;
     border: 1px solid var(--qb-border, #e2e8f0);
     border-radius: 14px;
     background: var(--qb-surface, #ffffff);
     box-shadow: 0 8px 20px rgba(69, 61, 137, 0.14);
+  }
+  .chat-search-input {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 320px) {
+  .chat-search-bar {
+    gap: 4px;
+    padding: 0 4px;
+    max-width: calc(100vw - 8px);
   }
 }
 .chat-more-item-compact {

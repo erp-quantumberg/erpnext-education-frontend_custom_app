@@ -3,7 +3,7 @@
     <div v-if="message.message_type === 'sticker'" class="sticker-wrap">
       <span class="sticker-emoji">
         <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
-          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
           <span v-else v-text="seg.value"></span>
         </span>
       </span>
@@ -19,7 +19,7 @@
       </div>
       <div class="rich-caption" v-if="message.message_text">
         <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
-          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
           <span v-else v-text="seg.value"></span>
         </span>
         <ChatLinkCard v-if="firstLink(message.message_text) && !this.searchTerm" v-bind:url="firstLink(message.message_text)" />
@@ -36,13 +36,13 @@
       </div>
       <div class="file-name-line">
         <span v-for="(seg, i) in highlightSegments(message.attachment.file_name)" v-bind:key="i">
-          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
           <span v-else v-text="seg.value"></span>
         </span>
       </div>
       <div class="rich-caption" v-if="message.message_text">
         <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
-          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
           <span v-else v-text="seg.value"></span>
         </span>
       </div>
@@ -55,7 +55,7 @@
       </div>
       <div class="rich-caption" v-if="message.message_text">
         <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
-          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
           <span v-else v-text="seg.value"></span>
         </span>
       </div>
@@ -67,7 +67,7 @@
         <span class="file-info">
           <span class="file-card-name">
           <span v-for="(seg, i) in highlightSegments(message.attachment.file_name)" v-bind:key="i">
-            <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+            <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
             <span v-else v-text="seg.value"></span>
           </span>
         </span>
@@ -77,7 +77,7 @@
       </div>
       <div class="rich-caption" v-if="message.message_text">
         <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
-          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
           <span v-else v-text="seg.value"></span>
         </span>
         <ChatLinkCard v-if="firstLink(message.message_text) && !this.searchTerm" v-bind:url="firstLink(message.message_text)" />
@@ -89,7 +89,7 @@
       <span class="contact-copy">
         <span class="contact-card-name">
           <span v-for="(seg, i) in highlightSegments(message.contact.display_name)" v-bind:key="i">
-            <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+            <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
             <span v-else v-text="seg.value"></span>
           </span>
         </span>
@@ -100,7 +100,7 @@
     <div v-else-if="message.message_type === 'poll' && message.poll" class="poll-card">
       <div class="poll-question">
         <span v-for="(seg, i) in highlightSegments(message.poll.question)" v-bind:key="i">
-          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+          <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
           <span v-else v-text="seg.value"></span>
         </span>
       </div>
@@ -124,7 +124,7 @@
             <span class="poll-row-top">
               <span class="poll-option-text">
               <span v-for="(seg, i) in highlightSegments(option.text)" v-bind:key="i">
-                <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+                <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
                 <span v-else v-text="seg.value"></span>
               </span>
             </span>
@@ -169,7 +169,7 @@
         <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       </span>
       <span class="meeting-copy">
-        <span class="meeting-top"><span class="meeting-title"><span v-for="(seg, i) in highlightSegments('Meeting unavailable')" v-bind:key="i"><mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark><span v-else v-text="seg.value"></span></span></span></span>
+        <span class="meeting-top"><span class="meeting-title"><span v-for="(seg, i) in highlightSegments('Meeting unavailable')" v-bind:key="i"><mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark><span v-else v-text="seg.value"></span></span></span></span>
         <span class="meeting-sub">This meeting link is no longer available.</span>
       </span>
     </div>
@@ -181,7 +181,7 @@
       </span>
       <span class="meeting-copy">
         <span class="meeting-top">
-          <span class="meeting-title"><span v-for="(seg, i) in highlightSegments(meetingTitle())" v-bind:key="i"><mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark><span v-else v-text="seg.value"></span></span></span>
+          <span class="meeting-title"><span v-for="(seg, i) in highlightSegments(meetingTitle())" v-bind:key="i"><mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark><span v-else v-text="seg.value"></span></span></span>
           <span v-bind:class="meetingStatusClass()" class="meeting-status">{{ meetingStatusLabel() }}</span>
         </span>
         <span class="meeting-sub">{{ meetingTypeLabel() }}<span v-if="meetingWhen()"> · {{ meetingWhen() }}</span></span>
@@ -192,7 +192,7 @@
 
     <div v-else class="rich-text">
       <span v-for="(seg, i) in highlightSegments(message.message_text)" v-bind:key="i">
-        <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active }" v-text="seg.value"></mark>
+        <mark v-if="seg.kind === 'hit'" class="msg-hit" v-bind:class="{ 'msg-hit-active': seg.active, 'msg-hit-current': seg.active }" v-text="seg.value"></mark>
         <span v-else v-text="seg.value"></span>
       </span>
       <ChatLinkCard v-if="firstLink(message.message_text) && !this.searchTerm" v-bind:url="firstLink(message.message_text)" />
@@ -454,6 +454,12 @@ export default {
   background: var(--messages-hit-active-bg, #ffd54f);
   color: var(--messages-hit-text, #000000);
   box-shadow: 0 0 0 1px var(--messages-hit-text, #000000);
+}
+.msg-hit.msg-hit-current {
+  background: var(--messages-hit-active-bg, var(--qb-border-accent, #d8cef4));
+  color: var(--messages-hit-text, var(--qb-text, #000000));
+  box-shadow: 0 0 0 1px var(--qb-primary-text, #453d89);
+  outline: 1px solid var(--qb-primary-text, #453d89);
 }
 .rich-text,
 .rich-caption {
