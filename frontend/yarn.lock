@@ -537,6 +537,18 @@ anymatch@~3.1.2:
     normalize-path "^3.0.0"
     picomatch "^2.0.4"
 
+apex-commons@^0.11.0:
+  version "0.11.1"
+  resolved "https://registry.npmjs.org/apex-commons/-/apex-commons-0.11.1.tgz"
+  integrity sha512-NZSuYHD8Yhag7c9a7eeRoYjd01XaIRQ5bE2KBgZU3J59FSs9CzZa7kzYIIs5ibLfEGES3ShbD8aDYhqrMisKSQ==
+
+apexcharts@^8.10.0:
+  version "8.10.0"
+  resolved "https://registry.npmjs.org/apexcharts/-/apexcharts-8.10.0.tgz"
+  integrity sha512-aX0/ukrXT0Cg9rHdFAmDgOFnEAq4zb263oZtlWHENP1xx+15iYS2hRKlQC4JCU54AO8Iwkw70LCk2FEr8hYL8A==
+  dependencies:
+    apex-commons "^0.11.0"
+
 arg@^5.0.1:
   version "5.0.1"
   resolved "https://registry.npmjs.org/arg/-/arg-5.0.1.tgz"

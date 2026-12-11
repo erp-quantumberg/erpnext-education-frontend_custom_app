@@ -74,30 +74,210 @@
         <template v-else-if="isStaff">
 
         <!-- =================================================
-             HERO
+             GREETING + FILTERS
         ================================================== -->
-        <section class="hero">
+        <section class="dashboard-topbar">
 
-          <div class="hero-content">
+          <article class="dashboard-overview-card">
 
-            <div class="hero-label">
-              <span></span>
-              EDUCATION MANAGEMENT
+            <div class="dashboard-greeting">
+
+              <h2>
+                {{ greeting }}
+                <span>👋</span>
+              </h2>
+
+              <p>
+                A live overview of students, teaching staff,
+                fee collection and attendance.
+              </p>
             </div>
 
-            <h2>
-              {{ greeting }}
-              <span>👋</span>
-            </h2>
+          <aside class="quick-actions-panel">
+            <h3>Quick Actions</h3>
 
-            <p>
-              A live overview of students, teaching staff,
-              fee collection and attendance.
-            </p>
+            <div class="quick-actions-list">
+              <a
+                v-for="action in quickActions"
+                :key="action.title"
+                :href="action.href"
+                class="quick-action-card"
+                @click.prevent="navigateToDesk(action.href)"
+              >
+                <div :class="['quick-action-icon', action.iconClass]">
+                  {{ action.icon }}
+                </div>
+
+                <div>
+                  <strong>{{ action.title }}</strong>
+                </div>
+
+                <b>→</b>
+              </a>
+            </div>
+          </aside>
+
+          </article>
+
+        <section class="toolbar-panel admin-filter-panel">
+
+          <div class="toolbar-header">
+
+            <div>
+              <span class="eyebrow">
+                FILTERS
+              </span>
+
+              <h3>
+                Reporting period
+              </h3>
+            </div>
+
+            <span
+              v-if="hasCustomAdminRange"
+              class="filter-badge"
+            >
+              Filtered
+            </span>
+
           </div>
 
-          <div class="hero-orb orb-one"></div>
-          <div class="hero-orb orb-two"></div>
+          <div class="toolbar-fields">
+
+            <label class="filter-field">
+              <span>Start date</span>
+
+              <input
+                v-model="adminFilters.startDate"
+                type="date"
+                :disabled="adminLoading"
+                @change="applyAdminFilter"
+              />
+            </label>
+
+            <label class="filter-field">
+              <span>End date</span>
+
+              <input
+                v-model="adminFilters.endDate"
+                type="date"
+                :disabled="adminLoading"
+                @change="applyAdminFilter"
+              />
+            </label>
+
+            <label class="filter-field">
+              <span>Academic year</span>
+
+              <select
+                v-model="adminAttendanceFilters.academicYear"
+                :disabled="adminLoading"
+                @change="applyAdminFilter"
+              >
+                <option value="">All years</option>
+
+                <option
+                  v-for="option in adminFilterOptions.academic_years"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Academic term</span>
+
+              <select
+                v-model="adminAttendanceFilters.academicTerm"
+                :disabled="adminLoading"
+                @change="applyAdminFilter"
+              >
+                <option value="">All terms</option>
+
+                <option
+                  v-for="option in adminFilterOptions.academic_terms"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Program</span>
+
+              <select
+                v-model="adminAttendanceFilters.program"
+                :disabled="adminLoading"
+                @change="applyAdminFilter"
+              >
+                <option value="">All programs</option>
+
+                <option
+                  v-for="option in adminFilterOptions.programs"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span>Student group</span>
+
+              <select
+                v-model="adminAttendanceFilters.studentGroup"
+                :disabled="adminLoading"
+                @change="applyAdminFilter"
+              >
+                <option value="">All groups</option>
+
+                <option
+                  v-for="option in adminFilterOptions.student_groups"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+
+          </div>
+
+          <div class="toolbar-actions">
+
+            <button
+              type="button"
+              class="secondary-btn"
+              :disabled="adminLoading"
+              @click="resetAdminFilters"
+            >
+              Reset
+            </button>
+
+            <span
+              v-if="adminLoading"
+              class="filter-status"
+              role="status"
+            >
+              Updating…
+            </span>
+
+          </div>
+
+          <p
+            v-if="filterError"
+            class="filter-error"
+            role="alert"
+          >
+            {{ filterError }}
+          </p>
+
+        </section>
 
         </section>
 
@@ -131,172 +311,6 @@
         >
           {{ teacherAttendanceNotice }}
         </div>
-
-        <!-- =================================================
-             DATE RANGE FILTERS (admin)
-        ================================================== -->
-        <section class="toolbar-panel admin-filter-panel">
-
-          <div class="toolbar-header">
-
-            <div>
-              <span class="eyebrow">
-                FILTERS
-              </span>
-
-              <h3>
-                Reporting period
-              </h3>
-            </div>
-
-            <span
-              v-if="hasCustomAdminRange"
-              class="filter-badge"
-            >
-              Filtered
-            </span>
-
-          </div>
-
-          <div class="toolbar-fields">
-
-            <label class="filter-field">
-              <span>Start date</span>
-
-              <input
-                v-model="adminFilters.startDate"
-                type="date"
-                :disabled="adminLoading"
-              />
-            </label>
-
-            <label class="filter-field">
-              <span>End date</span>
-
-              <input
-                v-model="adminFilters.endDate"
-                type="date"
-                :disabled="adminLoading"
-              />
-            </label>
-
-            <label class="filter-field">
-              <span>Academic year</span>
-
-              <select
-                v-model="adminAttendanceFilters.academicYear"
-                :disabled="adminLoading"
-              >
-                <option value="">All years</option>
-
-                <option
-                  v-for="option in adminFilterOptions.academic_years"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </select>
-            </label>
-
-            <label class="filter-field">
-              <span>Academic term</span>
-
-              <select
-                v-model="adminAttendanceFilters.academicTerm"
-                :disabled="adminLoading"
-              >
-                <option value="">All terms</option>
-
-                <option
-                  v-for="option in adminFilterOptions.academic_terms"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </select>
-            </label>
-
-            <label class="filter-field">
-              <span>Program</span>
-
-              <select
-                v-model="adminAttendanceFilters.program"
-                :disabled="adminLoading"
-              >
-                <option value="">All programs</option>
-
-                <option
-                  v-for="option in adminFilterOptions.programs"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </select>
-            </label>
-
-            <label class="filter-field">
-              <span>Student group</span>
-
-              <select
-                v-model="adminAttendanceFilters.studentGroup"
-                :disabled="adminLoading"
-              >
-                <option value="">All groups</option>
-
-                <option
-                  v-for="option in adminFilterOptions.student_groups"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </select>
-            </label>
-
-          </div>
-
-          <div class="toolbar-actions">
-
-            <button
-              type="button"
-              class="primary-btn"
-              :disabled="adminLoading"
-              @click="applyAdminFilter"
-            >
-              Apply Filter
-            </button>
-
-            <button
-              type="button"
-              class="secondary-btn"
-              :disabled="adminLoading"
-              @click="resetAdminFilters"
-            >
-              Reset
-            </button>
-
-            <span
-              v-if="adminLoading"
-              class="filter-status"
-              role="status"
-            >
-              Updating…
-            </span>
-
-          </div>
-
-          <p
-            v-if="filterError"
-            class="filter-error"
-            role="alert"
-          >
-            {{ filterError }}
-          </p>
-
-        </section>
 
         <!-- =================================================
              SUMMARY CARDS
@@ -504,7 +518,7 @@
             class="stat-card orange-card clickable-card"
             role="link"
             tabindex="0"
-            aria-label="Open the sales invoice list"
+            aria-label="Open education sales invoices"
             @click="navigateToDesk('/desk/sales-invoice')"
             @keydown.enter.prevent="navigateToDesk('/desk/sales-invoice')"
             @keydown.space.prevent="navigateToDesk('/desk/sales-invoice')"
@@ -583,10 +597,10 @@
             class="stat-card purple-card clickable-card"
             role="link"
             tabindex="0"
-            aria-label="Open the student attendance list"
-            @click="navigateToDesk('/desk/student-attendance')"
-            @keydown.enter.prevent="navigateToDesk('/desk/student-attendance')"
-            @keydown.space.prevent="navigateToDesk('/desk/student-attendance')"
+            aria-label="Open student attendance"
+            @click="navigateToDesk('/desk/education/student-attendance')"
+            @keydown.enter.prevent="navigateToDesk('/desk/education/student-attendance')"
+            @keydown.space.prevent="navigateToDesk('/desk/education/student-attendance')"
           >
 
             <div class="stat-card-top">
@@ -646,7 +660,7 @@
         </section>
 
         <!-- =================================================
-             CHARTS + QUICK ACTIONS
+             CHARTS
         ================================================== -->
         <section
           class="dashboard-layout"
@@ -658,15 +672,7 @@
             <!-- =============================================
                  CHART 1 — FEES COLLECTED
             ============================================== -->
-            <article
-              class="panel chart-panel clickable-card"
-              role="link"
-              tabindex="0"
-              aria-label="Open the sales invoice list"
-              @click="navigateToDesk('/desk/sales-invoice')"
-              @keydown.enter.prevent="navigateToDesk('/desk/sales-invoice')"
-              @keydown.space.prevent="navigateToDesk('/desk/sales-invoice')"
-            >
+            <article class="panel chart-panel fees-collected-panel">
 
               <div class="panel-header">
 
@@ -701,67 +707,16 @@
 
               </div>
 
-              <div class="chart">
+              <ApexChart
+                v-if="adminStats.charts.fees_collected.length"
+                :options="feesChartOptions"
+              />
 
-                <div class="chart-y">
-                  <span
-                    v-for="(label, index) in feesChartAxis"
-                    :key="`fee-y-${index}`"
-                  >
-                    {{ label }}
-                  </span>
-                </div>
-
-                <div class="chart-grid">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-
-                <div class="chart-bars">
-
-                  <div
-                    v-for="month in adminStats.charts.fees_collected"
-                    :key="month.month"
-                    class="chart-item"
-                  >
-
-                    <div class="chart-tooltip">
-                      {{ month.label }}
-                      · {{ formatCurrency(month.amount) }}
-                    </div>
-
-                    <div class="bar-area">
-
-                      <div
-                        class="bar"
-                        :style="{
-                          height:
-                            `${getFeesBarHeight(month.amount)}%`
-                        }"
-                      >
-                        <div class="bar-highlight"></div>
-                      </div>
-
-                    </div>
-
-                    <span>
-                      {{ month.short }}
-                    </span>
-
-                  </div>
-
-                  <div
-                    v-if="!adminStats.charts.fees_collected.length"
-                    class="chart-empty"
-                  >
-                    No fee collection data available for this period.
-                  </div>
-
-                </div>
-
+              <div
+                v-else
+                class="chart-empty"
+              >
+                No fee collection data available for this period.
               </div>
 
             </article>
@@ -769,15 +724,7 @@
             <!-- =============================================
                  CHART 2 — ATTENDANCE
             ============================================== -->
-            <article
-              class="panel chart-panel clickable-card"
-              role="link"
-              tabindex="0"
-              aria-label="Open the student attendance list"
-              @click="openStudentDrilldown('')"
-              @keydown.enter.prevent="openStudentDrilldown('')"
-              @keydown.space.prevent="openStudentDrilldown('')"
-            >
+            <article class="panel chart-panel">
 
               <div class="panel-header">
 
@@ -825,183 +772,21 @@
 
               </div>
 
-              <div class="chart-legend">
-                <span class="legend-item">
-                  <i class="legend-dot present-dot"></i>Present
-                </span>
-                <span class="legend-item">
-                  <i class="legend-dot absent-dot"></i>Absent
-                </span>
-              </div>
+              <ApexChart
+                v-if="hasAttendanceChartData"
+                :options="attendanceChartOptions"
+              />
 
-              <div class="chart">
-
-                <div class="chart-y">
-                  <span
-                    v-for="(label, index) in attendanceChartAxis"
-                    :key="`att-y-${index}`"
-                  >
-                    {{ label }}
-                  </span>
-                </div>
-
-                <div class="chart-grid">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-
-                <div class="chart-bars">
-
-                  <div
-                    v-for="month in adminStats.charts.attendance"
-                    :key="month.month"
-                    class="chart-item"
-                  >
-
-                    <div class="chart-tooltip">
-                      {{ attendanceTooltip(month) }}
-                    </div>
-
-                    <div class="bar-area dual-bar">
-
-                      <div
-                        class="bar bar-present"
-                        :style="{
-                          height:
-                            `${getPresentBarHeight(month.present_days)}%`
-                        }"
-                      >
-                        <div class="bar-highlight"></div>
-                      </div>
-
-                      <div
-                        class="bar bar-absent"
-                        :style="{
-                          height:
-                            `${getAbsentBarHeight(month.absent_days)}%`
-                        }"
-                      >
-                        <div class="bar-highlight"></div>
-                      </div>
-
-                    </div>
-
-                    <span>
-                      {{ month.short }}
-                    </span>
-
-                  </div>
-
-                  <div
-                    v-if="!hasAttendanceChartData"
-                    class="chart-empty"
-                  >
-                    No submitted attendance records for this period.
-                  </div>
-
-                </div>
-
+              <div
+                v-else
+                class="chart-empty"
+              >
+                No submitted attendance records for this period.
               </div>
 
             </article>
 
           </div>
-
-          <!-- =============================================
-               QUICK ACTIONS
-          ============================================== -->
-          <aside class="quick-actions-panel">
-
-            <h3>
-              Quick Actions
-            </h3>
-
-            <p>
-              Jump straight to common administrative tasks
-            </p>
-
-           <a
-  href="/desk/student-applicant/new-student-applicant-prmpkqagiy"
-  class="quick-action-card"
-  onclick="window.top.location.href=this.href; return false;"
->
-
-              <div class="quick-action-icon application">
-                ✎
-              </div>
-
-              <div>
-                <strong>
-                  Add Student Application
-                </strong>
-
-                <span>
-                  Create a new student applicant record
-                </span>
-              </div>
-
-              <b>
-                →
-              </b>
-
-            </a>
-
-            <a
-  href="/desk/instructor/new-instructor-tmjocfaadi"
-  class="quick-action-card"
-  onclick="window.top.location.href=this.href; return false;"
->
-
-              <div class="quick-action-icon teacher">
-                ★
-              </div>
-
-              <div>
-                <strong>
-                  Add Teacher
-                </strong>
-
-                <span>
-                  Manage instructor records
-                </span>
-              </div>
-
-              <b>
-                →
-              </b>
-
-            </a>
-
-           <a
-  href="/desk/query-report/Student%20Fee%20Collection"
-  class="quick-action-card"
-  onclick="window.top.location.href=this.href; return false;"
->
-
-              <div class="quick-action-icon fees">
-                ₹
-              </div>
-
-              <div>
-                <strong>
-                  Fee Reports
-                </strong>
-
-                <span>
-                  View collections and outstanding fees
-                </span>
-              </div>
-
-              <b>
-                →
-              </b>
-
-            </a>
-
-          </aside>
 
         </section>
 
@@ -1019,6 +804,7 @@
 <script>
 import StudentDashboard from '@/pages/StudentDashboard.vue'
 import Sparkline from '@/components/Sparkline.vue'
+import ApexChart from '@/components/ApexChart.vue'
 import { apiGet } from '@/lib/api'
 import { getContext, isInstructorUser, isStaffUser, isStudentUser } from '@/lib/context'
 import { dashboardListUrl } from '@/lib/desk'
@@ -1048,6 +834,7 @@ export default {
   components: {
     StudentDashboard,
     Sparkline,
+    ApexChart,
   },
 
   data() {
@@ -1117,6 +904,27 @@ export default {
           attendance: [],
         },
       },
+
+      quickActions: [
+        {
+          title: 'Add Student Application',
+          href: '/desk/student-applicant/new-student-applicant-prmpkqagiy',
+          icon: '✎',
+          iconClass: 'application',
+        },
+        {
+          title: 'Add Teacher',
+          href: '/desk/instructor/new-instructor-tmjocfaadi',
+          icon: '★',
+          iconClass: 'teacher',
+        },
+        {
+          title: 'Fee Reports',
+          href: '/desk/query-report/Student%20Fee%20Collection',
+          icon: '₹',
+          iconClass: 'fees',
+        },
+      ],
 
       adminFilters: {
         startDate: adminRange.start,
@@ -1451,6 +1259,106 @@ export default {
             (Number(month.absent_days) || 0) >
           0
       )
+    },
+
+    feesChartOptions() {
+      const series = this.adminStats?.charts?.fees_collected || []
+
+      return {
+        series: [
+          {
+            name: 'Fees Collected',
+            data: series.map(month => Number(month.amount) || 0),
+          },
+        ],
+
+        chart: {
+          height: 350,
+          type: 'line',
+          zoom: { enabled: false },
+          toolbar: { show: false },
+          background: 'transparent',
+        },
+
+        dataLabels: { enabled: false },
+
+        stroke: { curve: 'straight' },
+
+        xaxis: {
+          categories: series.map(
+            month => month.short || month.label || month.month
+          ),
+        },
+
+        yaxis: {
+          labels: {
+            formatter: value => this.formatCompactCurrency(value),
+          },
+        },
+
+        tooltip: {
+          y: {
+            formatter: value => this.formatCurrency(value),
+          },
+        },
+      }
+    },
+
+    attendanceChartOptions() {
+      const series = this.adminStats?.charts?.attendance || []
+
+      return {
+        series: [
+          {
+            name: 'Present',
+            data: series.map(month => Number(month.present_days) || 0),
+          },
+          {
+            name: 'Absent',
+            data: series.map(month => Number(month.absent_days) || 0),
+          },
+        ],
+
+        chart: {
+          type: 'bar',
+          height: 350,
+          toolbar: { show: false },
+          background: 'transparent',
+        },
+
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+          },
+        },
+
+        dataLabels: { enabled: false },
+
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent'],
+        },
+
+        xaxis: {
+          categories: series.map(
+            month => month.short || month.label || month.month
+          ),
+        },
+
+        yaxis: {
+          title: { text: 'Students' },
+        },
+
+        fill: { opacity: 1 },
+
+        tooltip: {
+          y: {
+            formatter: value => `${value} students`,
+          },
+        },
+      }
     },
 
     greeting() {
@@ -1906,11 +1814,21 @@ reportDashboardHeight() {
        * top window so the whole desk changes page.
        */
       const target = window.top || window
+      let destination = String(path || '')
+
+      // Frappe v16 registers Education records at /desk/<doctype>;
+      // accept app-prefixed Education links and normalize them.
+      if (destination.startsWith('/desk/education/')) {
+        destination = destination.replace(
+          /^\/desk\/education\/(student-attendance|sales-invoice)(?=\/|$)/,
+          '/desk/$1'
+        )
+      }
 
       try {
-        target.location.href = path
+        target.location.href = destination
       } catch (error) {
-        window.location.href = path
+        window.location.href = destination
       }
     },
 
@@ -2563,9 +2481,124 @@ reportDashboardHeight() {
 }
 
 /* =========================================================
-   HERO
+   GREETING + FILTERS
 ========================================================= */
 
+.dashboard-topbar {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+
+  gap: 18px;
+
+  min-width: 0;
+
+  margin-top: 0;
+}
+
+.dashboard-overview-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-width: 0;
+  padding: 14px 16px;
+
+  border: 1px solid var(--qb-border, #e7ddf0);
+  border-radius: 18px;
+
+  background: var(--qb-surface, #ffffff);
+
+  box-shadow:
+    0 8px 24px
+    rgba(69, 61, 137, 0.08);
+}
+
+.dashboard-overview-card .dashboard-greeting {
+  padding: 0;
+}
+
+.dashboard-topbar .admin-filter-panel {
+  height: 100%;
+  margin-top: 0;
+}
+
+.dashboard-overview-card .quick-actions-panel {
+  margin-top: 12px;
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+
+  background: transparent;
+  box-shadow: none;
+}
+
+.quick-actions-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+
+.dashboard-topbar .quick-action-card {
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 13px;
+}
+
+.dashboard-topbar .quick-action-card > div:not(.quick-action-icon) {
+  min-width: 0;
+}
+
+.dashboard-topbar .quick-action-card strong,
+.dashboard-topbar .quick-action-card span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-topbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dashboard-greeting {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+
+  padding: 14px 4px;
+}
+
+.dashboard-greeting h2 {
+  margin: 0;
+
+  color: var(--qb-text, #321247);
+
+  font-size: 30px;
+  font-weight: 800;
+
+  letter-spacing: -0.04em;
+}
+
+.dashboard-greeting h2 span {
+  font-size: 25px;
+}
+
+.dashboard-greeting p {
+  max-width: 590px;
+
+  margin: 8px 0 0;
+
+  color: var(--qb-muted, #75657d);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Keep other portal hero sections on the normal theme surface. */
 .hero {
   position: relative;
 
@@ -2576,20 +2609,16 @@ reportDashboardHeight() {
   gap: 30px;
 
   min-height: 160px;
-padding: 24px 32px;
+  padding: 24px 32px;
 
   overflow: hidden;
 
+  border: 1px solid var(--qb-border, #e7ddf0);
   border-radius: 22px;
 
-  color: white;
+  color: var(--qb-text, #321247);
 
-  background: linear-gradient(
-  120deg,
-  #453D89 0%,
-  #75449A 52%,
-  #C8499A 100%
-);
+  background: var(--qb-surface, #ffffff);
 
   box-shadow:
     0 20px 50px
@@ -2646,7 +2675,7 @@ padding: 24px 32px;
 
   margin: 10px 0 16px;
 
-  color: #cbd5e1;
+  color: var(--qb-muted, #75657d);
 
   font-size: 12px;
   line-height: 1.7;
@@ -2817,7 +2846,7 @@ padding: 24px 32px;
 
   padding: 13px 15px;
 
-  border: 1px solid #eceaf4;
+  border: 1px solid var(--qb-border, #eceaf4);
 
   border-radius: 12px;
 
@@ -3651,12 +3680,12 @@ padding: 24px 32px;
 
   padding: 7px 10px;
 
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--qb-border, rgba(255, 255, 255, 0.12));
   border-radius: 7px;
 
-  color: #f8fafc;
+  color: var(--qb-text, #f8fafc);
 
-  background: #0f172a;
+  background: var(--qb-surface, #0f172a);
 
   box-shadow:
     0 6px 16px
@@ -3870,9 +3899,7 @@ padding: 24px 32px;
 .dashboard-layout {
   display: grid;
 
-  grid-template-columns:
-    minmax(0, 1fr)
-    300px;
+  grid-template-columns: minmax(0, 1fr);
 
   gap: 14px;
 
@@ -3927,28 +3954,32 @@ padding: 24px 32px;
 }
 
 .quick-action-card {
-  display: flex;
+  display: grid;
+
+  grid-template-columns: 38px minmax(0, 1fr) auto;
 
   align-items: center;
 
-  gap: 11px;
+  gap: 10px;
 
-  padding: 11px 12px;
+  padding: 13px;
 
-  border: 1px solid #edf2f7;
+  border: 1px solid var(--qb-border, #e2e8f0);
 
-  border-radius: 12px;
+  border-radius: 13px;
+
+  color: inherit;
 
   background: var(--qb-surface, #ffffff);
 
   text-decoration: none;
 
-  margin-bottom: 9px;
+  margin-bottom: 0;
 
   transition:
-    transform 0.15s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .quick-action-card:last-child {
@@ -3956,13 +3987,13 @@ padding: 24px 32px;
 }
 
 .quick-action-card:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 
-  border-color: #c9bce4;
+  border-color: var(--qb-border-strong, #c9bce4);
 
   box-shadow:
-    0 6px 16px
-    rgba(69, 61, 137, 0.08);
+    0 8px 22px
+    rgba(69, 61, 137, 0.07);
 }
 
 .quick-action-icon {
@@ -3973,53 +4004,57 @@ padding: 24px 32px;
 
   flex: 0 0 auto;
 
-  width: 34px;
-  height: 34px;
+  width: 35px;
+  height: 35px;
 
   border-radius: 10px;
 
-  color: #ffffff;
-
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .quick-action-icon.application {
-  background: linear-gradient(105deg, #453D89, #7c6fd6);
+  color: var(--qb-brand-violet, #6d28d9);
+  background: var(--qb-surface-soft, #ede9fe);
 }
 
 .quick-action-icon.teacher {
-  background: linear-gradient(105deg, #7c6fd6, #C8499A);
+  color: #c2410c;
+  background: #ffedd5;
 }
 
 .quick-action-icon.fees {
-  background: linear-gradient(105deg, #C8499A, #f472b6);
+  color: #0369a1;
+  background: #dbeafe;
 }
 
 .quick-action-card strong {
   display: block;
 
-  color: var(--qb-text, #1e293b);
+  color: var(--qb-text-soft, #334155);
 
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
 }
 
 .quick-action-card span {
   display: block;
 
-  margin-top: 2px;
+  margin-top: 3px;
 
-  color: var(--qb-muted, #94a3b8);
+  color: var(--qb-muted, #64748b);
 
-  font-size: 12px;
+  font-size: 10px;
 
   line-height: 1.4;
+
+  overflow-wrap: anywhere;
 }
 
 .quick-action-card b {
-  margin-left: auto;
-
-  color: var(--qb-primary-text, #453D89);
+  color: var(--qb-muted, #94a3b8);
 
   font-size: 13px;
 }
@@ -4112,7 +4147,7 @@ padding: 24px 32px;
 
   container-type: inline-size;
 
-  border: 1px solid #eceaf4;
+  border: 1px solid var(--qb-border, #eceaf4);
 
   border-radius: 18px;
 
@@ -4269,7 +4304,7 @@ padding: 24px 32px;
   min-width: 0;
   padding: 6px 8px;
 
-  border: 1px solid #dfe7f1;
+  border: 1px solid var(--qb-border, #dfe7f1);
   border-radius: 8px;
 
   color: var(--qb-text, #1f2937);
@@ -6605,4 +6640,36 @@ padding: 24px 32px;
 
 </style>
 <style>
+html[data-theme="dark"] .dashboard-topbar,
+html[data-theme="dark"] .dashboard-overview-card,
+html[data-theme="dark"] .admin-filter-panel,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .chart-panel,
+html[data-theme="dark"] .quick-actions-panel,
+html[data-theme="dark"] .quick-action-card,
+html[data-theme="dark"] .teacher-attendance-notice,
+html[data-theme="dark"] .filter-field input,
+html[data-theme="dark"] .filter-field select {
+  border-color: var(--qb-border-light, var(--qb-border, #262231));
+}
+
+
+
+/* Keep Fees Collected grid and plot lines subtle in dark mode. */
+html[data-theme="dark"] .fees-collected-panel .apexcharts-gridline,
+html[data-theme="dark"] .fees-collected-panel .apexcharts-xaxis-tick,
+html[data-theme="dark"] .fees-collected-panel .apexcharts-grid-borders line {
+  stroke: var(--qb-border-light, var(--qb-border, #262231)) !important;
+  stroke-opacity: 0.35 !important;
+}
+
+html[data-theme="dark"] .fees-collected-panel .apexcharts-line {
+  stroke-opacity: 0.72 !important;
+}
+
+html[data-theme="dark"] .fees-collected-panel .apexcharts-marker {
+  stroke: var(--qb-border-light, var(--qb-border, #262231)) !important;
+  stroke-opacity: 0.45 !important;
+}
 </style>

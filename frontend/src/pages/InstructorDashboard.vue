@@ -24,14 +24,69 @@
         </template>
 
         <template v-else>
-          <section class="hero">
-            <div class="hero-content">
-              <div class="hero-label"><span></span> INSTRUCTOR PORTAL</div>
-              <h2>{{ greeting }}<span>👋</span></h2>
-              <p>Your personal overview across the classes, students, and schedules you manage.</p>
+          <section class="dashboard-intro">
+            <section class="hero greeting-panel">
+              <div class="hero-content">
+                <h2>{{ greeting }}<span>👋</span></h2>
+                <p class="greeting-note">Here’s what’s happening across your classes today.</p>
+
+                <div class="greeting-stats" aria-label="Class overview">
+                  <div class="greeting-stat">
+                    <strong>{{ myClassesCount }}</strong>
+                    <span>My Classes</span>
+                  </div>
+
+                  <div class="greeting-stat">
+                    <strong>{{ students.length }}</strong>
+                    <span>My Students</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          <section class="quick-section">
+            <div class="quick-heading">
+              <h3>Quick Links</h3>
             </div>
-            <div class="hero-orb orb-one"></div>
-            <div class="hero-orb orb-two"></div>
+
+            <div class="quick-grid">
+              <a href="/desk/student" class="quick-card green-quick" @click.prevent="navigateToDesk('/desk/student')">
+                <div class="quick-icon">♙</div>
+                <div>
+                  <strong>My Students</strong>
+                  <span>Open the student list</span>
+                </div>
+                <b>→</b>
+              </a>
+
+              <a href="/desk/student-group" class="quick-card orange-quick" @click.prevent="navigateToDesk('/desk/student-group')">
+                <div class="quick-icon">▤</div>
+                <div>
+                  <strong>My Classes</strong>
+                  <span>Open the student groups</span>
+                </div>
+                <b>→</b>
+              </a>
+
+              <a href="/desk/course-schedule" class="quick-card purple-quick" @click.prevent="navigateToDesk('/desk/course-schedule')">
+                <div class="quick-icon">◷</div>
+                <div>
+                  <strong>Schedule</strong>
+                  <span>Open the class timetable</span>
+                </div>
+                <b>→</b>
+              </a>
+
+              <a href="/desk/student-attendance" class="quick-card blue-quick" @click.prevent="navigateToDesk('/desk/student-attendance')">
+                <div class="quick-icon">✓</div>
+                <div>
+                  <strong>Attendance</strong>
+                  <span>Open attendance records</span>
+                </div>
+                <b>→</b>
+              </a>
+            </div>
+          </section>
           </section>
 
           <section class="overview-row">
@@ -76,17 +131,31 @@
               <div class="toolbar-fields">
                 <label class="filter-field">
                   <span>Start date</span>
-                  <input v-model="filters.startDate" type="date" :disabled="loading" />
+                  <input
+                    v-model="filters.startDate"
+                    type="date"
+                    :disabled="loading"
+                    @change="applyFilter"
+                  />
                 </label>
 
                 <label class="filter-field">
                   <span>End date</span>
-                  <input v-model="filters.endDate" type="date" :disabled="loading" />
+                  <input
+                    v-model="filters.endDate"
+                    type="date"
+                    :disabled="loading"
+                    @change="applyFilter"
+                  />
                 </label>
 
                 <label class="filter-field">
                   <span>Student group</span>
-                  <select v-model="filters.studentGroup" :disabled="loading">
+                  <select
+                    v-model="filters.studentGroup"
+                    :disabled="loading"
+                    @change="applyFilter"
+                  >
                     <option value="">All my groups</option>
                     <option
                       v-for="group in attendanceSummary.student_groups"
@@ -97,7 +166,6 @@
                 </label>
 
                 <div class="toolbar-actions">
-                  <button type="button" class="primary-btn" :disabled="loading" @click="applyFilter">Apply Filter</button>
                   <button type="button" class="secondary-btn" :disabled="loading" @click="resetFilters">Reset</button>
                   <span v-if="loading" class="filter-status" role="status">Updating…</span>
                 </div>
@@ -394,15 +462,7 @@
               <div v-else class="empty-state">No classes are currently assigned to this instructor.</div>
             </article>
 
-            <section
-              class="panel chart-panel clickable-panel"
-              role="link"
-              tabindex="0"
-              aria-label="Open the student attendance list"
-              @click="navigateToDesk(attendanceListPath)"
-              @keydown.enter.prevent="navigateToDesk(attendanceListPath)"
-              @keydown.space.prevent="navigateToDesk(attendanceListPath)"
-            >
+            <section class="panel chart-panel">
               <div class="panel-header">
                 <div class="panel-title">
                   <div class="panel-icon purple">%</div>
@@ -414,128 +474,24 @@
                 <div class="panel-total">
                   <span>RANGE TOTALS</span>
                   <strong class="attendance-totals">
-                    <span
-                      class="attendance-total-action"
-                      role="button"
-                      tabindex="0"
-                      aria-label="Open present students"
-                      @click.stop="openAttendanceDrilldown('Present')"
-                      @keydown.enter.stop.prevent="openAttendanceDrilldown('Present')"
-                      @keydown.space.stop.prevent="openAttendanceDrilldown('Present')"
-                    >Present {{ attendanceTotals.present }}</span>
+                    <span>Present {{ attendanceTotals.present }}</span>
                     <i aria-hidden="true">·</i>
-                    <span
-                      class="attendance-total-action"
-                      role="button"
-                      tabindex="0"
-                      aria-label="Open absent students"
-                      @click.stop="openAttendanceDrilldown('Absent')"
-                      @keydown.enter.stop.prevent="openAttendanceDrilldown('Absent')"
-                      @keydown.space.stop.prevent="openAttendanceDrilldown('Absent')"
-                    >Absent {{ attendanceTotals.absent }}</span>
+                    <span>Absent {{ attendanceTotals.absent }}</span>
                   </strong>
                 </div>
               </div>
 
-              <div class="chart-legend">
-                <span class="legend-item"><i class="legend-dot present-dot"></i>Present</span>
-                <span class="legend-item"><i class="legend-dot absent-dot"></i>Absent</span>
+              <ApexChart
+                v-if="hasAttendanceChartData"
+                :options="attendanceChartOptions"
+              />
+              <div v-else class="chart-empty">
+                No submitted attendance records in this date range.
               </div>
-
-              <div class="chart">
-                <div class="chart-y">
-                  <span v-for="(label, index) in attendanceChartAxis" :key="`att-y-${index}`">{{ label }}</span>
-                </div>
-
-                <div class="chart-grid">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-
-                <div class="chart-bars">
-                  <div
-                    v-for="day in attendanceTrend"
-                    :key="day.date"
-                    class="chart-item"
-                    tabindex="0"
-                  >
-                    <div class="chart-tooltip">{{ attendanceTooltip(day) }}</div>
-
-                    <div class="bar-area dual-bar">
-                      <div
-                        class="bar bar-present"
-                        :style="{ height: `${getPresentBarHeight(day.present)}%` }"
-                      >
-                        <div class="bar-highlight"></div>
-                      </div>
-                      <div
-                        class="bar bar-absent"
-                        :style="{ height: `${getAbsentBarHeight(day.absent)}%` }"
-                      >
-                        <div class="bar-highlight"></div>
-                      </div>
-                    </div>
-
-                    <span>{{ shortDateDay(day.date) }}<span class="chart-x-month"> {{ shortDateMonth(day.date) }}</span></span>
-                  </div>
-
-                  <div v-if="!hasAttendanceChartData" class="chart-empty">
-                    No submitted attendance records in this date range.
-                  </div>
-                </div>
-              </div>
-
-              <p class="chart-open-hint">Open the full attendance list →</p>
             </section>
           </section>
 
-          <section class="quick-section">
-            <div class="quick-heading">
-              <h3>Quick Links</h3>
-              <p>Jump straight to the records you manage most often</p>
-            </div>
 
-            <div class="quick-grid">
-              <a href="/desk/student" class="quick-card green-quick" @click.prevent="navigateToDesk('/desk/student')">
-                <div class="quick-icon">♙</div>
-                <div>
-                  <strong>My Students</strong>
-                  <span>Open the student list</span>
-                </div>
-                <b>→</b>
-              </a>
-
-              <a href="/desk/student-group" class="quick-card orange-quick" @click.prevent="navigateToDesk('/desk/student-group')">
-                <div class="quick-icon">▤</div>
-                <div>
-                  <strong>My Classes</strong>
-                  <span>Open the student groups</span>
-                </div>
-                <b>→</b>
-              </a>
-
-              <a href="/desk/course-schedule" class="quick-card purple-quick" @click.prevent="navigateToDesk('/desk/course-schedule')">
-                <div class="quick-icon">◷</div>
-                <div>
-                  <strong>Schedule</strong>
-                  <span>Open the class timetable</span>
-                </div>
-                <b>→</b>
-              </a>
-
-              <a href="/desk/student-attendance" class="quick-card blue-quick" @click.prevent="navigateToDesk('/desk/student-attendance')">
-                <div class="quick-icon">✓</div>
-                <div>
-                  <strong>Attendance</strong>
-                  <span>Open attendance records</span>
-                </div>
-                <b>→</b>
-              </a>
-            </div>
-          </section>
 
         </template>
       </div>
@@ -547,12 +503,14 @@
 import { getContext, isInstructorUser } from '@/lib/context'
 import { dashboardListUrl } from '@/lib/desk'
 import Sparkline from '@/components/Sparkline.vue'
+import ApexChart from '@/components/ApexChart.vue'
 
 export default {
   name: 'InstructorDashboard',
 
   components: {
     Sparkline,
+    ApexChart,
   },
 
   data() {
@@ -747,6 +705,60 @@ export default {
       return this.attendanceTrend.some(
         day => (Number(day.present) || 0) > 0 || (Number(day.absent) || 0) > 0
       )
+    },
+
+    attendanceChartOptions() {
+      const series = this.attendanceTrend || []
+
+      return {
+        series: [
+          {
+            name: 'Present',
+            data: series.map(day => Number(day.present) || 0),
+          },
+          {
+            name: 'Absent',
+            data: series.map(day => Number(day.absent) || 0),
+          },
+        ],
+
+        chart: {
+          type: 'bar',
+          height: 350,
+          toolbar: { show: false },
+          background: 'transparent',
+        },
+
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+          },
+        },
+
+        dataLabels: { enabled: false },
+
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent'],
+        },
+
+        xaxis: {
+          categories: series.map(
+            day => day.label || this.shortDateLabel(day.date) || day.date
+          ),
+        },
+
+        yaxis: { title: { text: 'Students' } },
+        fill: { opacity: 1 },
+
+        tooltip: {
+          y: {
+            formatter: value => `${value} students`,
+          },
+        },
+      }
     },
 
     attendancePeriodLabel() {
@@ -1236,11 +1248,12 @@ export default {
 
   overflow: hidden;
 
+  border: 1px solid var(--qb-border, #e7ddf0);
   border-radius: 22px;
 
-  color: white;
+  color: var(--qb-text, #321247);
 
-  background: linear-gradient(120deg, #453D89 0%, #75449A 52%, #C8499A 100%);
+  background: var(--qb-surface, #ffffff);
 
   box-shadow: 0 20px 50px rgba(30, 64, 175, 0.16);
 }
@@ -1260,7 +1273,7 @@ export default {
 
   margin-bottom: 13px;
 
-  color: #67e8f9;
+  color: var(--qb-primary-text, #453D89);
 
   font-size: 10px;
   font-weight: 800;
@@ -1274,7 +1287,7 @@ export default {
 
   border-radius: 50%;
 
-  background: var(--qb-magenta-light, #C8499A);
+  background: var(--qb-primary-text, #453D89);
 }
 
 .hero h2 {
@@ -1295,7 +1308,7 @@ export default {
 
   margin: 10px 0 0;
 
-  color: #cbd5e1;
+  color: var(--qb-muted, #75657d);
 
   font-size: 13px;
   line-height: 1.7;
@@ -1322,36 +1335,6 @@ export default {
 
 .hero-content button:hover {
   background: #f3f2ff;
-}
-
-.hero-orb {
-  position: absolute;
-
-  border-radius: 50%;
-
-  pointer-events: none;
-
-  filter: blur(2px);
-}
-
-.orb-one {
-  width: 220px;
-  height: 220px;
-
-  right: -60px;
-  top: -100px;
-
-  background: rgba(200, 73, 154, 0.15);
-}
-
-.orb-two {
-  width: 180px;
-  height: 180px;
-
-  right: 230px;
-  bottom: -130px;
-
-  background: rgba(69, 61, 137, 0.16);
 }
 
 /* =========================================================
@@ -1711,6 +1694,13 @@ export default {
 
 .quick-section {
   margin-top: 28px;
+  padding: 16px 18px;
+
+  border: 1px solid var(--qb-border, #e2e8f0);
+  border-radius: 16px;
+
+  background: var(--qb-surface, #ffffff);
+  box-shadow: 0 5px 18px rgba(69, 61, 137, 0.035);
 }
 
 .quick-heading {
@@ -1870,21 +1860,107 @@ export default {
   box-shadow: 0 4px 14px rgba(69, 61, 137, 0.035);
 }
 
-/* Combined profile + date-filter row */
+/* Greeting + quick links, followed by equally sized profile + filters. */
 
+.dashboard-intro,
 .overview-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
 
   gap: 13px;
   margin-top: 18px;
 }
 
+.dashboard-intro .hero,
+.dashboard-intro .quick-section {
+  height: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.dashboard-intro .hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 0;
+  padding: 20px 22px;
+  border-radius: 16px;
+
+  box-shadow: none;
+}
+
+.dashboard-intro .hero-content {
+  width: 100%;
+  max-width: none;
+}
+
+.dashboard-intro .hero h2 {
+  font-size: 31px;
+}
+
+.dashboard-intro .hero h2 span {
+  font-size: 27px;
+}
+
+.dashboard-intro .greeting-note {
+  margin: 10px 0 18px;
+
+  color: var(--qb-muted, #75657d);
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.greeting-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.greeting-stat {
+  min-width: 0;
+  padding: 12px 14px;
+
+  border: 1px solid var(--qb-border-light, var(--qb-border, #e7ddf0));
+  border-radius: 12px;
+
+  background: var(--qb-surface-soft, #f8f5fa);
+}
+
+.greeting-stat strong {
+  display: block;
+
+  color: var(--qb-text, #321247);
+
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.greeting-stat span {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--qb-muted, #75657d);
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Combined profile + date-filter row */
+
 .overview-row .profile-panel,
 .overview-row .instructor-filter-panel {
   min-width: 0;
   margin-top: 0;
+  padding: 16px 18px;
+
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(69, 61, 137, 0.035);
 }
 
 .overview-row .instructor-filter-panel {
@@ -2659,7 +2735,7 @@ export default {
   gap: 12px;
   padding: 12px 0;
 
-  border-bottom: 1px solid #edf2f7;
+  border-bottom: 1px solid var(--qb-border-light, var(--qb-border, #edf2f7));
 }
 
 .list-row:last-child {
@@ -2870,6 +2946,7 @@ export default {
     align-items: flex-start;
   }
 
+  .dashboard-intro,
   .overview-row {
     grid-template-columns: 1fr;
   }
@@ -2901,13 +2978,17 @@ export default {
   }
 
   .quick-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 760px) {
   .detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .card-glow {
+    display: none;
   }
 }
 

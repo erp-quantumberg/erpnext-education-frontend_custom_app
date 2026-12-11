@@ -14,6 +14,8 @@
             </div>
 
             <div class="student-header-actions">
+              <LanguageTranslator class="student-language-translator" />
+
               <div class="bell-wrap" ref="bellWrap">
 
               <button
@@ -876,6 +878,7 @@ import { getContext, isInstructorUser, isStaffUser, isStudentUser } from '@/lib/
 import { apiGet, apiPost } from '@/lib/api'
 import Sparkline from '@/components/Sparkline.vue'
 import PortalMenuButton from '@/components/PortalMenuButton.vue'
+import LanguageTranslator from '@/components/LanguageTranslator.vue'
 
 export default {
   name: 'StudentDashboard',
@@ -883,6 +886,7 @@ export default {
   components: {
     Sparkline,
     PortalMenuButton,
+    LanguageTranslator,
   },
 
   data() {
@@ -5112,6 +5116,38 @@ padding: 24px 32px;
   gap: 10px;
   min-width: 0;
   margin-left: auto;
+}
+
+
+.student-language-translator {
+  width: 150px;
+  min-width: 110px;
+  max-width: 170px;
+  height: 42px;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--qb-border, #e2e8f0);
+  border-radius: 12px;
+
+  color: var(--qb-text, #321247);
+  background: var(--qb-surface, #ffffff);
+
+  font: inherit;
+  font-size: 12px;
+
+  padding: 4px 28px 4px 10px;
+}
+
+.student-language-translator:focus-visible {
+  outline: 2px solid var(--qb-primary, #453d89);
+  outline-offset: 1px;
+}
+
+html[data-theme="dark"] .student-language-translator {
+  border-color: var(--qb-border, #2d2938);
+  color: var(--qb-text, #f8f6fc);
+  background: var(--qb-surface, #17151f);
 }
 
 .student-hero-text h2 {
