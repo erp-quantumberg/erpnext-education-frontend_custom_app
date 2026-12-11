@@ -2946,7 +2946,6 @@ export default {
     align-items: flex-start;
   }
 
-  .dashboard-intro,
   .overview-row {
     grid-template-columns: 1fr;
   }
@@ -2983,6 +2982,10 @@ export default {
 }
 
 @media (max-width: 760px) {
+  .dashboard-intro {
+    grid-template-columns: 1fr;
+  }
+
   .detail-grid {
     grid-template-columns: 1fr;
   }

@@ -2556,7 +2556,7 @@ reportDashboardHeight() {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 760px) {
   .dashboard-topbar {
     grid-template-columns: minmax(0, 1fr);
   }
