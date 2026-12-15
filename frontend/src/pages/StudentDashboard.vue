@@ -1,7 +1,7 @@
 <template>
   <div class="student-dashboard">
     <div class="student-main-content">
-<section class="student-hero" :class="{ 'bell-open': notificationsOpen }">
+<section class="student-hero" :class="{ 'bell-open': notificationsOpen, 'language-open': languageMenuOpen }">
 
           <div class="student-hero-main">
 
@@ -14,7 +14,11 @@
             </div>
 
             <div class="student-header-actions">
-              <LanguageTranslator class="student-language-translator" />
+              <LanguageTranslator
+                ref="languageTranslator"
+                class="student-language-translator"
+                @open-change="onLanguageMenuChange"
+              />
 
               <div class="bell-wrap" ref="bellWrap">
 
@@ -944,6 +948,7 @@ export default {
       profilePhotoBroken: false,
 
       notificationsOpen: false,
+      languageMenuOpen: false,
 
       notifications: [],
 
@@ -1285,12 +1290,23 @@ async loadNotifications() {
   }
 },
 
+onLanguageMenuChange(open) {
+  this.languageMenuOpen = open
+  if (open) {
+    this.closeNotifications()
+  }
+},
+
 toggleNotifications() {
   if (this.notificationsOpen) {
     this.closeNotifications()
     return
   }
 
+  if (this.$refs.languageTranslator && this.$refs.languageTranslator.close) {
+    this.$refs.languageTranslator.close()
+  }
+  this.languageMenuOpen = false
   this.notificationsOpen = true
   this.loadNotifications()
   this.$nextTick(function() {
@@ -5120,34 +5136,8 @@ padding: 24px 32px;
 
 
 .student-language-translator {
-  width: 150px;
-  min-width: 110px;
-  max-width: 170px;
-  height: 42px;
-
-  box-sizing: border-box;
-
-  border: 1px solid var(--qb-border, #e2e8f0);
-  border-radius: 12px;
-
-  color: var(--qb-text, #321247);
-  background: var(--qb-surface, #ffffff);
-
-  font: inherit;
-  font-size: 12px;
-
-  padding: 4px 28px 4px 10px;
-}
-
-.student-language-translator:focus-visible {
-  outline: 2px solid var(--qb-primary, #453d89);
-  outline-offset: 1px;
-}
-
-html[data-theme="dark"] .student-language-translator {
-  border-color: var(--qb-border, #2d2938);
-  color: var(--qb-text, #f8f6fc);
-  background: var(--qb-surface, #17151f);
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 .student-hero-text h2 {
@@ -5166,7 +5156,8 @@ html[data-theme="dark"] .student-language-translator {
    HEADER NOTIFICATION BELL + PANEL
 ========================================================= */
 
-.student-hero.bell-open {
+.student-hero.bell-open,
+.student-hero.language-open {
   overflow: visible;
 }
 
