@@ -5134,6 +5134,24 @@ padding: 24px 32px;
   margin-left: auto;
 }
 
+.student-header-actions :deep(.portal-menu-button) {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  flex: 0 0 42px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.student-header-actions :deep(.portal-menu-button:hover) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
 
 .student-language-translator {
   flex: 0 0 auto;
@@ -5643,12 +5661,49 @@ padding: 24px 32px;
 
 @media (max-width: 760px) {
   .student-hero-main {
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .student-hero-text {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .student-header-actions {
+    flex: 0 0 auto;
+    width: auto;
+    margin-left: auto;
+    justify-content: flex-end;
     gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .student-header-actions :deep(.portal-menu-button),
+  .student-header-actions .bell-button,
+  .student-header-actions :deep(.language-translator-button) {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    flex: 0 0 34px;
+    border-radius: 10px;
+  }
+
+  .student-header-actions :deep(.language-translator-button) {
+    padding: 0;
+    gap: 2px;
+  }
+
+  .student-header-actions :deep(.language-translator-globe) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .student-header-actions :deep(.language-translator-caret) {
+    width: 9px;
+    height: 7px;
   }
 
   .student-hero-text h2 {
