@@ -410,7 +410,7 @@ export default {
       self.downloading = true
       self.downloadError = ''
 
-      var url = '/api/method/backend_custom_app.api.education.download_result?assessment_group=' + encodeURIComponent(self.selectedAssessment)
+      var url = '/api/method/frontend_custom_app.api.education.download_result?assessment_group=' + encodeURIComponent(self.selectedAssessment)
 
       fetch(url, {
         credentials: 'include',
@@ -456,7 +456,7 @@ export default {
 
       try {
         const response = await fetch(
-          '/api/method/backend_custom_app.api.education.get_grades',
+          '/api/method/frontend_custom_app.api.education.get_grades',
           { credentials: 'include', headers: { Accept: 'application/json' } }
         )
 

@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "group",
+  "title",
+  "meeting_type",
+  "provider",
+  "room_id",
+  "external_url",
+  "description",
+  "status",
+  "status_note",
+  "scheduled_start",
+  "duration_minutes",
+  "scheduled_end",
+  "started_at",
+  "ended_at",
+  "ended_by",
+  "cancelled_by",
+  "organiser",
+  "reminder_15_sent",
+  "reminder_start_sent",
+  "missed_notified",
+  "message"
+ ],
+ "fields": [
+  {
+   "fieldname": "group",
+   "fieldtype": "Link",
+   "label": "Group",
+   "options": "Message Group"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title"
+  },
+  {
+   "fieldname": "meeting_type",
+   "fieldtype": "Data",
+   "label": "Meeting Type",
+   "default": "Video"
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Data",
+   "label": "Provider",
+   "default": "Jitsi"
+  },
+  {
+   "fieldname": "room_id",
+   "fieldtype": "Data",
+   "label": "Room Id",
+   "unique": 1
+  },
+  {
+   "fieldname": "external_url",
+   "fieldtype": "Data",
+   "label": "External Url"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "label": "Status",
+   "default": "Scheduled"
+  },
+  {
+   "fieldname": "status_note",
+   "fieldtype": "Data",
+   "label": "Status Note"
+  },
+  {
+   "fieldname": "scheduled_start",
+   "fieldtype": "Datetime",
+   "label": "Scheduled Start"
+  },
+  {
+   "fieldname": "duration_minutes",
+   "fieldtype": "Int",
+   "label": "Duration Minutes",
+   "default": "60"
+  },
+  {
+   "fieldname": "scheduled_end",
+   "fieldtype": "Datetime",
+   "label": "Scheduled End"
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "label": "Started At"
+  },
+  {
+   "fieldname": "ended_at",
+   "fieldtype": "Datetime",
+   "label": "Ended At"
+  },
+  {
+   "fieldname": "ended_by",
+   "fieldtype": "Link",
+   "label": "Ended By",
+   "options": "User"
+  },
+  {
+   "fieldname": "cancelled_by",
+   "fieldtype": "Link",
+   "label": "Cancelled By",
+   "options": "User"
+  },
+  {
+   "fieldname": "organiser",
+   "fieldtype": "Link",
+   "label": "Organiser",
+   "options": "User"
+  },
+  {
+   "fieldname": "reminder_15_sent",
+   "fieldtype": "Check",
+   "label": "Reminder 15 Sent",
+   "default": "0"
+  },
+  {
+   "fieldname": "reminder_start_sent",
+   "fieldtype": "Check",
+   "label": "Reminder Start Sent",
+   "default": "0"
+  },
+  {
+   "fieldname": "missed_notified",
+   "fieldtype": "Check",
+   "label": "Missed Notified",
+   "default": "0"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Link",
+   "label": "Message",
+   "options": "Group Message"
+  }
+ ],
+ "istable": 0,
+ "editable_grid": 0,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Frontend Custom App",
+ "name": "Message Group Meeting",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "All",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

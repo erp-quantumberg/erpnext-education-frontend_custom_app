@@ -2882,7 +2882,7 @@ export default {
 
         const message = await apiPost(
 
-          '/api/method/backend_custom_app.api.students.create_student',
+          '/api/method/frontend_custom_app.api.students.create_student',
 
           { payload }
 
@@ -3064,7 +3064,7 @@ export default {
 
       const summaries = fetch(
 
-        '/api/method/backend_custom_app.api.education.get_students'
+        '/api/method/frontend_custom_app.api.education.get_students'
 
       )
 
@@ -3470,7 +3470,7 @@ export default {
 
         const response = await fetch(
 
-          '/api/method/backend_custom_app.api.education.get_student_groups'
+          '/api/method/frontend_custom_app.api.education.get_student_groups'
 
         )
 

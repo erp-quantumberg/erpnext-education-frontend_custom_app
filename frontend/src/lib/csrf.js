@@ -14,7 +14,7 @@
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const CSRF_HEADER = 'X-Frappe-CSRF-Token'
-const CSRF_ENDPOINT = '/api/method/backend_custom_app.api.auth.get_csrf_token'
+const CSRF_ENDPOINT = '/api/method/frontend_custom_app.api.auth.get_csrf_token'
 
 let token = null
 let tokenPromise = null

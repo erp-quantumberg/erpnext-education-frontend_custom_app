@@ -1004,13 +1004,13 @@ async function loadTimetable() {
     if (Object.keys(payload).length) {
 
       result = await fetchJsonPost(
-        '/api/method/backend_custom_app.api.education.get_course_schedules',
+        '/api/method/frontend_custom_app.api.education.get_course_schedules',
         { payload }
       )
 
     } else {
 
-      result = await fetchJson('/api/method/backend_custom_app.api.education.get_course_schedules')
+      result = await fetchJson('/api/method/frontend_custom_app.api.education.get_course_schedules')
 
     }
 

@@ -1169,7 +1169,7 @@ async function loadAttendance() {
     const payload = isStudent.value ? {} : filterPayload()
 
     const url =
-      '/api/method/backend_custom_app.api.education.get_attendance'
+      '/api/method/frontend_custom_app.api.education.get_attendance'
 
     const options =
       Object.keys(payload).length > 0
@@ -1233,7 +1233,7 @@ async function loadLeave() {
 
   try {
     const response = await fetch(
-      '/api/method/backend_custom_app.api.leave.get_leave_applications',
+      '/api/method/frontend_custom_app.api.leave.get_leave_applications',
       { credentials: 'include' }
     )
 
@@ -1265,7 +1265,7 @@ async function postLeaveAction(row, action) {
       action === 'approve' ? 'approve_leave' : 'reject_leave'
 
     const response = await fetch(
-      `/api/method/backend_custom_app.api.leave.${method}`,
+      `/api/method/frontend_custom_app.api.leave.${method}`,
       {
         method: 'POST',
         credentials: 'include',
@@ -1327,7 +1327,7 @@ async function loadMyGroups() {
 
   try {
     const response = await fetch(
-      '/api/method/backend_custom_app.api.leave.get_my_groups',
+      '/api/method/frontend_custom_app.api.leave.get_my_groups',
       { credentials: 'include', headers: { Accept: 'application/json' } }
     )
 
@@ -1415,7 +1415,7 @@ async function submitLeave() {
 
   try {
     const response = await fetch(
-      '/api/method/backend_custom_app.api.leave.apply_leave',
+      '/api/method/frontend_custom_app.api.leave.apply_leave',
       {
         method: 'POST',
         credentials: 'include',
@@ -1504,7 +1504,7 @@ async function loadRoster() {
 
   try {
     const response = await fetch(
-      '/api/method/backend_custom_app.api.education.get_group_attendance_roster',
+      '/api/method/frontend_custom_app.api.education.get_group_attendance_roster',
       {
         method: 'POST',
         credentials: 'include',
@@ -1567,7 +1567,7 @@ async function saveRoster() {
 
   try {
     const response = await fetch(
-      '/api/method/backend_custom_app.api.education.mark_attendance',
+      '/api/method/frontend_custom_app.api.education.mark_attendance',
       {
         method: 'POST',
         credentials: 'include',
@@ -1712,7 +1712,7 @@ const holidayNote = ref('')
 async function loadHolidays(year) {
   try {
     const response = await fetch(
-      `/api/method/backend_custom_app.api.holidays.get_holidays?year=${year}`,
+      `/api/method/frontend_custom_app.api.holidays.get_holidays?year=${year}`,
       { credentials: 'include', headers: { Accept: 'application/json' } }
     )
 
@@ -1747,7 +1747,7 @@ async function loadCalendarSchedules() {
 
   try {
     const response = await fetch(
-      `/api/method/backend_custom_app.api.education.get_course_schedules?${query}`,
+      `/api/method/frontend_custom_app.api.education.get_course_schedules?${query}`,
       { credentials: 'include', headers: { Accept: 'application/json' } }
     )
     const data = await response.json().catch(() => ({}))

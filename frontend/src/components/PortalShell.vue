@@ -59,7 +59,7 @@ export default {
   },
   computed: {
     isEmbedded() {
-      return this.$route.query.embed === '1'
+      return this.$route.query.embed === '1' || (typeof window !== 'undefined' && window.self !== window.top)
     },
     isMessages() {
       return this.$route.name === 'Messages'

@@ -296,7 +296,7 @@ export default {
         }
 
         const result = await this.fetchJson(
-          '/api/method/backend_custom_app.api.education.get_dashboard'
+          '/api/method/frontend_custom_app.api.education.get_dashboard'
         )
 
         if (result?.message) {

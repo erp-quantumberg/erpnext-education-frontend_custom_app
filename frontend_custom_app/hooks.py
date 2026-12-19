@@ -26,16 +26,18 @@ fixtures = [
             [
                 "doc_type",
                 "in",
-                ["Instructor", "Student", "Course Enrollment"]
+                ["Instructor", "Student", "Course Enrollment", "Student Attendance", "Attendance"]
             ]
+        ],
+    },
+    {
+        "dt": "List View Settings",
+        "filters": [
+            ["name", "in", ["Student Attendance", "Attendance"]]
         ],
     },
 ]
 
-
-# role_home_page = {
-#     "Student": "student-portal",
-# }
 
 # Apps
 # ------------------
@@ -58,11 +60,16 @@ fixtures = [
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/frontend_custom_app/css/frontend_custom_app.css"
-# app_include_js = "/assets/frontend_custom_app/js/frontend_custom_app.js"
+app_include_js = [
+    "/assets/frontend_custom_app/js/qagent_stability.js?v=1",
+    "/assets/frontend_custom_app/js/messages_notifications.js?v=11",
+    "/assets/frontend_custom_app/js/attendance_list_filters.js?v=1",
+    "/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=12",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/frontend_custom_app/css/frontend_custom_app.css"
-# web_include_js = "/assets/frontend_custom_app/js/frontend_custom_app.js"
+web_include_js = "/assets/frontend_custom_app/js/login_redirect.js?v=1"
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "frontend_custom_app/public/scss/website"
@@ -118,7 +125,12 @@ fixtures = [
 # ------------
 
 # before_install = "frontend_custom_app.install.before_install"
-# after_install = "frontend_custom_app.install.after_install"
+after_install = [
+    "frontend_custom_app.patches.setup_default_message_group.execute",
+    "frontend_custom_app.patches.add_messages_to_education_sidebar.execute",
+    "frontend_custom_app.patches.configure_education_sidebar.execute",
+    "frontend_custom_app.patches.fix_messages_page.execute",
+]
 
 # Uninstallation
 # ------------
@@ -156,15 +168,39 @@ fixtures = [
 
 # Permissions
 # -----------
-# Permissions evaluated in scripted ways
+# Learners only ever read their own rows through the generic REST
+# API; staff and education operators keep full access.
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+from frontend_custom_app.api.permissions import RESTRICTED_FOR_STUDENTS  # noqa: E402
+
+permission_query_conditions = {
+    doctype: "frontend_custom_app.api.permissions.student_query_conditions"
+    for doctype in RESTRICTED_FOR_STUDENTS
+}
+
+has_permission = {
+    doctype: "frontend_custom_app.api.permissions.student_has_permission"
+    for doctype in RESTRICTED_FOR_STUDENTS
+}
+
+permission_query_conditions["Student Attendance"] = (
+    "frontend_custom_app.api.permissions.instructor_attendance_query_conditions"
+)
+
+has_permission["Student Attendance"] = (
+    "frontend_custom_app.api.permissions.instructor_attendance_has_permission"
+)
+
+# Course visibility follows the logged-in instructor's Instructor Log
+# assignments: an instructor can only list, search, open and edit the
+# courses the Administrator assigned to them on their own log rows.
+# Staff, administrators, students and guests keep the unrestricted
+# Course permissions above - a controller may only ever deny.
+permission_query_conditions["Course"] = (
+    "frontend_custom_app.api.permissions.course_query_conditions"
+)
+
+has_permission["Course"] = "frontend_custom_app.api.permissions.course_has_permission"
 
 # Document Events
 # ---------------
@@ -178,6 +214,48 @@ fixtures = [
 # 	}
 # }
 
+# Post-login redirect: send student-portal accounts to /student-portal
+# (see frontend_custom_app.api.login_redirect for details). Runs through
+# LoginManager's on_login trigger - no Frappe core file is modified.
+on_login = [
+    "frontend_custom_app.api.login_redirect.redirect_student_after_login",
+]
+
+doc_events = {
+    "Payment Entry": {
+        "on_submit": "frontend_custom_app.api.payment.payment_entry_submitted",
+        "on_cancel": "frontend_custom_app.api.student_notifications.payment_entry_cancelled",
+    },
+    "Sales Invoice": {
+        "on_submit": "frontend_custom_app.api.student_notifications.sales_invoice_submitted",
+        "on_cancel": "frontend_custom_app.api.student_notifications.sales_invoice_cancelled",
+    },
+    "Student Attendance": {
+        "on_submit": "frontend_custom_app.api.student_notifications.attendance_submitted",
+        "on_update_after_submit": "frontend_custom_app.api.student_notifications.attendance_updated",
+    },
+    "Student Leave Application": {
+        "on_submit": "frontend_custom_app.api.student_notifications.leave_approved",
+        "on_cancel": "frontend_custom_app.api.student_notifications.leave_rejected",
+    },
+    "Assessment Result": {
+        "on_submit": "frontend_custom_app.api.student_notifications.assessment_result_submitted"
+    },
+    "Assessment Plan": {
+        "on_submit": "frontend_custom_app.api.student_notifications.assessment_plan_submitted"
+    },
+    "Student Group": {
+        "after_insert": "frontend_custom_app.api.messages.student_group_after_insert",
+        "on_update": "frontend_custom_app.api.messages.student_group_on_update",
+        "after_rename": "frontend_custom_app.api.messages.student_group_after_rename",
+        "on_trash": "frontend_custom_app.api.messages.student_group_on_trash",
+    },
+}
+
+scheduler_events = {
+    "all": ["frontend_custom_app.api.messages.process_meeting_schedule"],
+    "daily": ["frontend_custom_app.api.student_notifications.notify_upcoming_classes"]
+}
 # Scheduled Tasks
 # ---------------
 
@@ -238,7 +316,7 @@ fixtures = [
 # Request Events
 # ----------------
 # before_request = ["frontend_custom_app.utils.before_request"]
-# after_request = ["frontend_custom_app.utils.after_request"]
+after_request = ["frontend_custom_app.api.login_redirect.rewrite_student_login_response"]
 
 # Job Events
 # ----------
@@ -287,4 +365,3 @@ fixtures = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-

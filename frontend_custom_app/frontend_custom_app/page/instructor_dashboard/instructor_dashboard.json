@@ -1,0 +1,30 @@
+{
+ "content": null,
+ "creation": "2026-12-19 13:02:11.351371",
+ "docstatus": 0,
+ "doctype": "Page",
+ "icon": "graduation-cap",
+ "idx": 0,
+ "modified": "2026-12-19 14:20:36.213304",
+ "modified_by": "Administrator",
+ "module": "Frontend Custom App",
+ "name": "instructor-dashboard",
+ "owner": "Administrator",
+ "page_name": "instructor-dashboard",
+ "roles": [
+  {
+   "role": "Instructor"
+  },
+  {
+   "role": "Administrator"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Instructor Dashboard"
+}

@@ -179,13 +179,20 @@ router.beforeEach(async (to) => {
   }
 
   // Send authenticated instructors to the native Frappe Desk.
-  if (loggedIn && to.name === 'Home') {
+  // Skip when embedded inside a Desk page iframe to avoid redirect loops.
+  const embedded = to.query.embed === '1' || (typeof window !== 'undefined' && window.self !== window.top)
+  if (loggedIn && to.name === 'Home' && !embedded) {
     try {
       const ctx = await getContext()
       const mode = portalMode(ctx)
 
       if (mode === 'instructor') {
-        window.top.location.href = '/desk'
+        window.top.location.href = '/desk/instructor-dashboard'
+        return false
+      }
+
+      if (mode === 'staff') {
+        window.top.location.href = '/desk/education-dashboard'
         return false
       }
     } catch (error) {

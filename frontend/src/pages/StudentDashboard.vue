@@ -1276,7 +1276,7 @@ async loadNotifications() {
 
   try {
     const result = await apiGet(
-      '/api/method/backend_custom_app.api.student_notifications.get_student_notifications',
+      '/api/method/frontend_custom_app.api.student_notifications.get_student_notifications',
       { limit: 20 }
     )
     this.notifications = Array.isArray(result?.notifications)
@@ -1348,7 +1348,7 @@ async markNotificationReadFromBell(notification) {
 
   try {
     await apiPost(
-      '/api/method/backend_custom_app.api.student_notifications.mark_student_notification_read',
+      '/api/method/frontend_custom_app.api.student_notifications.mark_student_notification_read',
       { notification_name: notification.name }
     )
     notification.read = true
@@ -1368,7 +1368,7 @@ async markAllFromBell() {
 
   try {
     await apiPost(
-      '/api/method/backend_custom_app.api.student_notifications.mark_all_student_notifications_read'
+      '/api/method/frontend_custom_app.api.student_notifications.mark_all_student_notifications_read'
     )
     this.notifications.forEach(notification => {
       notification.read = true
@@ -1452,7 +1452,7 @@ reportDashboardHeight() {
 
         const requestYear = (targetYear) =>
           this.fetchJson(
-            '/api/method/backend_custom_app.api.holidays.get_holidays' +
+            '/api/method/frontend_custom_app.api.holidays.get_holidays' +
             `?payload=${encodeURIComponent(JSON.stringify({ year: targetYear }))}`
           )
 
@@ -1539,7 +1539,7 @@ reportDashboardHeight() {
         if (isStaffUser(this.context)) {
 
           const adminResult = await this.fetchJson(
-            '/api/method/backend_custom_app.api.dashboard.get_admin_dashboard'
+            '/api/method/frontend_custom_app.api.dashboard.get_admin_dashboard'
           )
 
           this.adminStats = this.normalizeAdminStats(
@@ -1559,7 +1559,7 @@ reportDashboardHeight() {
         --------------------------------------------- */
 
         const dashboardResult = await this.fetchJson(
-          '/api/method/backend_custom_app.api.education.get_dashboard'
+          '/api/method/frontend_custom_app.api.education.get_dashboard'
         )
 
         if (dashboardResult?.message) {

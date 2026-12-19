@@ -611,7 +611,7 @@ import { io } from 'socket.io-client'
 import { installMessageSoundUnlock, isMessageSoundMuted, playMessageSound, setMessageSoundMuted } from '@/lib/message_sound'
 import PortalMenuButton from '@/components/PortalMenuButton.vue'
 
-var MESSAGES_ROUTE_KEY = 'backend_custom_app.messages.base_route'
+var MESSAGES_ROUTE_KEY = 'frontend_custom_app.messages.base_route'
 
 function storeStudentMessagesRoute() {
   if (window.location.pathname.indexOf('/student-portal') === 0) {
@@ -1325,7 +1325,7 @@ export default {
         return Promise.resolve()
       }
       this.typingSentAt[group] = now
-      return apiPost('/api/method/backend_custom_app.api.messages.publish_group_typing', { group: group }).catch(function(e) {
+      return apiPost('/api/method/frontend_custom_app.api.messages.publish_group_typing', { group: group }).catch(function(e) {
       })
     },
     activityVerb(activity) {
@@ -1420,7 +1420,7 @@ export default {
       }
       this.activitySentAt[group] = now
       var self = this
-      apiPost('/api/method/backend_custom_app.api.messages.set_activity', {
+      apiPost('/api/method/frontend_custom_app.api.messages.set_activity', {
         group: group,
         activity: activity
       }).then(function() {
@@ -1456,7 +1456,7 @@ export default {
       }
       var self = this
       this.activityPollInFlight = true
-      apiGet('/api/method/backend_custom_app.api.messages.get_activity', {
+      apiGet('/api/method/frontend_custom_app.api.messages.get_activity', {
         group: group
       }).then(function(res) {
         self.activityPollFailCount = 0
@@ -1887,7 +1887,7 @@ export default {
       this.closeMenus()
       this.clearTyping(group)
       this.sending = true
-      return apiPost('/api/method/backend_custom_app.api.messages.send_group_message', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.send_group_message', {
         group: group,
         text: '',
         message_type: 'sticker',
@@ -1920,7 +1920,7 @@ export default {
       this.contactOpen = false
       this.clearTyping(group)
       this.sending = true
-      return apiPost('/api/method/backend_custom_app.api.messages.send_group_message', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.send_group_message', {
         group: group,
         text: caption,
         message_type: 'contact',
@@ -1973,7 +1973,7 @@ export default {
       this.pollOpen = false
       this.clearTyping(group)
       this.sending = true
-      return apiPost('/api/method/backend_custom_app.api.messages.create_group_poll', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.create_group_poll', {
         group: group,
         question: question,
         options: options,
@@ -2001,7 +2001,7 @@ export default {
         return Promise.resolve()
       }
       var self = this
-      return apiPost('/api/method/backend_custom_app.api.messages.vote_group_poll', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.vote_group_poll', {
         poll: payload.poll,
         option_index: payload.index
       }).then(function(result) {
@@ -2015,7 +2015,7 @@ export default {
         return Promise.resolve()
       }
       var self = this
-      return apiPost('/api/method/backend_custom_app.api.messages.close_group_poll', { poll: poll }).then(function(result) {
+      return apiPost('/api/method/frontend_custom_app.api.messages.close_group_poll', { poll: poll }).then(function(result) {
         self.updatePollResult(poll, result, '')
       }).catch(function(e) {
         self.sendError = e && e.message ? e.message : 'Unable to close poll.'
@@ -2304,7 +2304,7 @@ export default {
     },
     fetchGroups() {
       var self = this
-      return apiGet('/api/method/backend_custom_app.api.messages.get_my_groups').then(function(res) {
+      return apiGet('/api/method/frontend_custom_app.api.messages.get_my_groups').then(function(res) {
         var raw = res || []
         var list = []
         for (var i = 0; i < raw.length; i = i + 1) {
@@ -2668,7 +2668,7 @@ export default {
     },
     setArchiveValue(name, value, closeAfter) {
       var self = this
-      return apiPost('/api/method/backend_custom_app.api.messages.set_group_archived', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.set_group_archived', {
         group: name,
         archived: value ? 1 : 0
       }).then(function(res) {
@@ -2764,7 +2764,7 @@ export default {
         return
       }
       var self = this
-      apiGet('/api/method/backend_custom_app.api.messages.search_messages?group=' + encodeURIComponent(this.activeGroup.name) + '&query=' + encodeURIComponent(term) + '&limit=20&offset=0').then(function(res) {
+      apiGet('/api/method/frontend_custom_app.api.messages.search_messages?group=' + encodeURIComponent(this.activeGroup.name) + '&query=' + encodeURIComponent(term) + '&limit=20&offset=0').then(function(res) {
         var rows = res ? res : []
         var loadedNames = []
         var i = 0
@@ -3093,7 +3093,7 @@ export default {
       if (this.activeGroup && this.activeGroup.name === name) {
         this.loadingMessages = true
       }
-      var url = '/api/method/backend_custom_app.api.messages.get_group_messages?group=' + encodeURIComponent(name) + '&limit=50'
+      var url = '/api/method/frontend_custom_app.api.messages.get_group_messages?group=' + encodeURIComponent(name) + '&limit=50'
       return apiGet(url).then(function(res) {
         if (self.messageLoadSeq[name] !== seq) {
           return
@@ -3325,7 +3325,7 @@ export default {
       }
       var self = this
       var groupName = this.activeGroup.name
-      return apiPost('/api/method/backend_custom_app.api.messages.mark_group_read', { group: groupName }).then(function(res) {
+      return apiPost('/api/method/frontend_custom_app.api.messages.mark_group_read', { group: groupName }).then(function(res) {
         if (self.activeGroup && self.activeGroup.name === groupName) {
           self.activeGroup.unread_count = 0
         }
@@ -3394,7 +3394,7 @@ export default {
       this.localMessageSeq = this.localMessageSeq + 1
       this.addOptimisticMessage(group, text, clientId)
       this.sending = true
-      return apiPost('/api/method/backend_custom_app.api.messages.send_group_message', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.send_group_message', {
         group: group,
         text: text
       }).then(function(payload) {
@@ -3623,7 +3623,7 @@ export default {
       formData.append('caption', String(caption || ''))
       formData.append('voice_note', attachment.kind === 'voice' ? '1' : '0')
       formData.append('file', attachment.file, attachment.name || 'attachment')
-      return apiUpload('/api/method/backend_custom_app.api.messages.upload_chat_attachment', formData, function(progress) {
+      return apiUpload('/api/method/frontend_custom_app.api.messages.upload_chat_attachment', formData, function(progress) {
         uploadState.progress = Number(progress || 0)
       }).then(function() {
         if (draft.attachment === attachment) {
@@ -3809,7 +3809,7 @@ export default {
       }
       var self = this
       this.confirmBusy = true
-      return apiPost('/api/method/backend_custom_app.api.messages.clear_group_chat', { group: group }).then(function() {
+      return apiPost('/api/method/frontend_custom_app.api.messages.clear_group_chat', { group: group }).then(function() {
         self.messageLoadSeq[group] = (self.messageLoadSeq[group] || 0) + 1
         self.messagesByGroup[group] = []
         self.scrollByGroup[group] = -1
@@ -3833,7 +3833,7 @@ export default {
       }
       var self = this
       this.confirmBusy = true
-      return apiPost('/api/method/backend_custom_app.api.messages.exit_message_group', { group: group }).then(function() {
+      return apiPost('/api/method/frontend_custom_app.api.messages.exit_message_group', { group: group }).then(function() {
         self.removeGroupLocally(group)
         return self.refreshGroups()
       }).then(function() {
@@ -3850,7 +3850,7 @@ export default {
       }
       var self = this
       this.confirmBusy = true
-      return apiPost('/api/method/backend_custom_app.api.messages.delete_message_group', { group: group }).then(function() {
+      return apiPost('/api/method/frontend_custom_app.api.messages.delete_message_group', { group: group }).then(function() {
         self.removeGroupLocally(group)
         return self.refreshGroups()
       }).then(function() {
@@ -3898,7 +3898,7 @@ export default {
       var self = this
       this.newGroupBusy = true
       this.newGroupError = ''
-      return apiPost('/api/method/backend_custom_app.api.messages.create_message_group', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.create_message_group', {
         group_name: payload.name,
         description: payload.description || '',
         members: payload.members || []
@@ -3942,7 +3942,7 @@ export default {
       }
       var self = this
       var group = this.activeGroup.name
-      return apiPost('/api/method/backend_custom_app.api.messages.add_message_group_members', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.add_message_group_members', {
         group: group,
         members: users
       }).then(function() {
@@ -3969,7 +3969,7 @@ export default {
     },
     deleteMessage(name) {
       var self = this
-      return apiPost('/api/method/backend_custom_app.api.messages.delete_group_message', { message_name: name }).then(function() {
+      return apiPost('/api/method/frontend_custom_app.api.messages.delete_group_message', { message_name: name }).then(function() {
         return self.loadMessages()
       }).then(function() {
         return self.refreshGroups()
@@ -4135,7 +4135,7 @@ export default {
         return Promise.resolve(null)
       }
       var self = this
-      return apiPost('/api/method/backend_custom_app.api.messages.list_meetings', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.list_meetings', {
         group: name
       }).then(function(data) {
         if (!self.activeGroup || self.activeGroup.name !== name) {
@@ -4317,7 +4317,7 @@ export default {
         title = title.substring(0, 100)
       }
       this.meetingBusy = true
-      apiPost('/api/method/backend_custom_app.api.messages.start_meeting', {
+      apiPost('/api/method/frontend_custom_app.api.messages.start_meeting', {
         group: groupName,
         title: title,
         meeting_type: type,
@@ -4347,7 +4347,7 @@ export default {
       body.origin = this.meetingOriginId
       this.meetingBusy = true
       this.meetingDialogError = ''
-      apiPost('/api/method/backend_custom_app.api.messages.schedule_meeting', body).then(function(data) {
+      apiPost('/api/method/frontend_custom_app.api.messages.schedule_meeting', body).then(function(data) {
         self.meetingBusy = false
         self.meetingDialogOpen = false
         self.meetingDialogError = ''
@@ -4369,7 +4369,7 @@ export default {
       }
       var self = this
       this.meetingBusy = true
-      apiPost('/api/method/backend_custom_app.api.messages.set_group_meeting_policy', {
+      apiPost('/api/method/frontend_custom_app.api.messages.set_group_meeting_policy', {
         group: this.activeGroup.name,
         policy: value,
         origin: this.meetingOriginId
@@ -4414,7 +4414,7 @@ export default {
       }
       var self = this
       this.meetingBusy = true
-      apiPost('/api/method/backend_custom_app.api.messages.get_meeting_join_info', {
+      apiPost('/api/method/frontend_custom_app.api.messages.get_meeting_join_info', {
         meeting: name
       }).then(function(data) {
         self.meetingBusy = false
@@ -4442,7 +4442,7 @@ export default {
       }
       var self = this
       this.meetingBusy = true
-      apiPost('/api/method/backend_custom_app.api.messages.end_meeting', {
+      apiPost('/api/method/frontend_custom_app.api.messages.end_meeting', {
         meeting: name,
         origin: self.meetingOriginId
       }).then(function(data) {
@@ -4463,7 +4463,7 @@ export default {
       }
       var self = this
       this.meetingBusy = true
-      apiPost('/api/method/backend_custom_app.api.messages.cancel_meeting', {
+      apiPost('/api/method/frontend_custom_app.api.messages.cancel_meeting', {
         meeting: name,
         origin: self.meetingOriginId
       }).then(function(data) {
@@ -4512,7 +4512,7 @@ export default {
       var method = member.is_group_admin ? 'dismiss_group_member' : 'promote_group_member'
       var successText = member.is_group_admin ? 'Group admin dismissed.' : 'Group admin added.'
       this.groupAdminBusy = true
-      apiPost('/api/method/backend_custom_app.api.messages.' + method, {
+      apiPost('/api/method/frontend_custom_app.api.messages.' + method, {
         group: this.activeGroup.name,
         member: member.user
       }).then(function() {
@@ -4572,7 +4572,7 @@ export default {
       var self = this
       var group = this.activeGroup.name
       var section = kind === 'file' ? 'file' : kind === 'link' ? 'link' : 'all'
-      var url = '/api/method/backend_custom_app.api.messages.get_group_shared_items?group=' + encodeURIComponent(group) + '&limit=50&offset=0&kind=' + encodeURIComponent(section)
+      var url = '/api/method/frontend_custom_app.api.messages.get_group_shared_items?group=' + encodeURIComponent(group) + '&limit=50&offset=0&kind=' + encodeURIComponent(section)
       return apiGet(url).then(function(res) {
         var rows = res && res.items ? res.items : []
         var files = []
@@ -4654,7 +4654,7 @@ export default {
         return Promise.resolve()
       }
       var self = this
-      var url = '/api/method/backend_custom_app.api.messages.get_removed_group_members?group=' + encodeURIComponent(this.activeGroup.name)
+      var url = '/api/method/frontend_custom_app.api.messages.get_removed_group_members?group=' + encodeURIComponent(this.activeGroup.name)
       return apiGet(url).then(function(res) {
         var raw = res || []
         var list = []
@@ -4725,7 +4725,7 @@ export default {
         return Promise.resolve()
       }
       var self = this
-      return apiPost('/api/method/backend_custom_app.api.messages.set_group_member_send_restriction', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.set_group_member_send_restriction', {
         group: group,
         member: member,
         read_only: readOnly ? 1 : 0
@@ -4804,7 +4804,7 @@ export default {
       var members = this.copySelected(this.selectedMembers)
       this.bulkBusy = true
       this.actionMessage = ''
-      return apiPost('/api/method/backend_custom_app.api.messages.bulk_remove_group_members', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.bulk_remove_group_members', {
         group: this.activeGroup.name,
         members: members
       }).then(function(res) {
@@ -4835,7 +4835,7 @@ export default {
       var members = this.copySelected(this.selectedRemoved)
       this.bulkBusy = true
       this.actionMessage = ''
-      return apiPost('/api/method/backend_custom_app.api.messages.bulk_restore_group_members', {
+      return apiPost('/api/method/frontend_custom_app.api.messages.bulk_restore_group_members', {
         group: this.activeGroup.name,
         members: members
       }).then(function(res) {
@@ -5064,7 +5064,7 @@ export default {
       if (bindExisting()) {
         return
       }
-      apiGet('/api/method/backend_custom_app.api.messages.get_message_socket_config').then(function(config) {
+      apiGet('/api/method/frontend_custom_app.api.messages.get_message_socket_config').then(function(config) {
         var parts = window.location.origin.split(':')
         var useDirect = Boolean(config && config.sitename && config.developer_mode && parts.length > 2)
         if (!config || !config.sitename) {

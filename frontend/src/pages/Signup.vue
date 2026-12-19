@@ -274,7 +274,7 @@ export default {
       this.loading = true
 
       try {
-        const response = await fetch('/api/method/backend_custom_app.api.auth.create_user', {
+        const response = await fetch('/api/method/frontend_custom_app.api.auth.create_user', {
           method: 'POST',
           credentials: 'include',
           headers: {

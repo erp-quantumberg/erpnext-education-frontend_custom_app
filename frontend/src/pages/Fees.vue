@@ -1258,7 +1258,7 @@ export default {
 
       try {
         const response = await fetch(
-          '/api/method/backend_custom_app.api.education.get_fees'
+          '/api/method/frontend_custom_app.api.education.get_fees'
         )
 
         const result = await response.json()
@@ -1330,7 +1330,7 @@ export default {
 
       try {
         const status = await apiGet(
-          '/api/method/backend_custom_app.api.payments.get_payment_status'
+          '/api/method/frontend_custom_app.api.payments.get_payment_status'
         )
 
         if (status) {
@@ -1368,7 +1368,7 @@ export default {
           result = { payment_url: open.payment_url }
         } else {
           result = await apiPost(
-            '/api/method/backend_custom_app.api.payments.create_payment_request',
+            '/api/method/frontend_custom_app.api.payments.create_payment_request',
             {}
           )
         }
@@ -1431,7 +1431,7 @@ export default {
 
       try {
         const response = await fetch(
-          '/api/method/backend_custom_app.api.invoices.download_invoice' +
+          '/api/method/frontend_custom_app.api.invoices.download_invoice' +
             `?invoice=${encodeURIComponent(invoice)}`,
           {
             credentials: 'include',

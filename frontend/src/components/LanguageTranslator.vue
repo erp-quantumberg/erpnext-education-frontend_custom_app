@@ -95,7 +95,7 @@ export default {
       self.loadLanguages()
     }
 
-    // The portal bootstrap (backend_custom_app student_portal_translator.js)
+    // The portal bootstrap (frontend_custom_app student_portal_translator.js)
     // may define the translator API after this component mounts. Listen on
     // both this window and the parent frame, and fall back to a few retries.
     this.listenerTargets().forEach(function(target) {

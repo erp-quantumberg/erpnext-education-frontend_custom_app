@@ -907,7 +907,7 @@ export default {
 
         var query = params.toString() ? '?' + params.toString() : ''
         var result = await this.fetchJson(
-          '/api/method/backend_custom_app.api.education.get_dashboard' + query
+          '/api/method/frontend_custom_app.api.education.get_dashboard' + query
         )
 
         if (result?.message) {
@@ -928,7 +928,7 @@ export default {
           ? '?' + attendanceParams.toString()
           : ''
         var attendanceResult = await this.fetchJson(
-          '/api/method/backend_custom_app.api.education.get_instructor_students_attendance' +
+          '/api/method/frontend_custom_app.api.education.get_instructor_students_attendance' +
           attendanceQuery
         )
 

@@ -1489,7 +1489,7 @@ reportDashboardHeight() {
 
         // Instructor dashboard remains loaded by Home.vue.
         const dashboardResult = await this.fetchJson(
-          '/api/method/backend_custom_app.api.education.get_dashboard'
+          '/api/method/frontend_custom_app.api.education.get_dashboard'
         )
 
         if (dashboardResult?.message) {
@@ -1549,7 +1549,7 @@ reportDashboardHeight() {
           : ''
 
         const adminResult = await this.fetchJson(
-          `/api/method/backend_custom_app.api.dashboard.get_admin_dashboard${query}`
+          `/api/method/frontend_custom_app.api.dashboard.get_admin_dashboard${query}`
         )
 
         if (requestId !== this.adminRequestSeq) {
@@ -1695,7 +1695,7 @@ reportDashboardHeight() {
       var applied = this.adminAppliedFilters
 
       apiGet(
-        '/api/method/backend_custom_app.api.attendance_links.get_attendance_list_filters?' +
+        '/api/method/frontend_custom_app.api.attendance_links.get_attendance_list_filters?' +
           this.attendanceListApiParams(status)
       )
         .then(function (payload) {
@@ -1749,7 +1749,7 @@ reportDashboardHeight() {
       self.teacherAttendanceNotice = ''
 
       apiGet(
-        '/api/method/backend_custom_app.api.attendance_links.get_attendance_list_filters?' +
+        '/api/method/frontend_custom_app.api.attendance_links.get_attendance_list_filters?' +
           this.attendanceListApiParams(status)
       )
         .then(function (payload) {
@@ -1788,7 +1788,7 @@ reportDashboardHeight() {
       var self = this
 
       return apiGet(
-        '/api/method/backend_custom_app.api.attendance_links.get_admin_attendance_filter_options'
+        '/api/method/frontend_custom_app.api.attendance_links.get_admin_attendance_filter_options'
       )
         .then(function (payload) {
           self.adminFilterOptions = {

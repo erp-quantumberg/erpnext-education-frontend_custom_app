@@ -154,7 +154,7 @@ export default {
       var request = this.requestId
       this.loading = true
       this.error = ''
-      var url = '/api/method/backend_custom_app.api.messages.get_message_group_candidates?group=' + encodeURIComponent(this.group || '') + '&search=' + encodeURIComponent(term || '') + '&limit=50'
+      var url = '/api/method/frontend_custom_app.api.messages.get_message_group_candidates?group=' + encodeURIComponent(this.group || '') + '&search=' + encodeURIComponent(term || '') + '&limit=50'
       return apiGet(url).then(function(res) {
         if (request !== self.requestId) {
           return

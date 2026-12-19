@@ -20,7 +20,7 @@ export async function getContext({ force = false } = {}) {
   }
 
   inflight = apiGet(
-    '/api/method/backend_custom_app.api.context.get_context'
+    '/api/method/frontend_custom_app.api.context.get_context'
   )
     .then((message) => {
       cache = normalize(message)

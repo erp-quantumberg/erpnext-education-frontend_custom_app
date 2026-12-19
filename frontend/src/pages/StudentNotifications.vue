@@ -115,7 +115,7 @@ async function loadNotifications() {
 
   try {
     const result = await apiGet(
-      '/api/method/backend_custom_app.api.student_notifications.get_student_notifications'
+      '/api/method/frontend_custom_app.api.student_notifications.get_student_notifications'
     )
     records.value = Array.isArray(result?.notifications) ? result.notifications : []
     unreadCount.value = Number(result?.unread_count) || 0
@@ -134,7 +134,7 @@ async function markRead(notification) {
 
   try {
     await apiPost(
-      '/api/method/backend_custom_app.api.student_notifications.mark_student_notification_read',
+      '/api/method/frontend_custom_app.api.student_notifications.mark_student_notification_read',
       { notification_name: notification.name }
     )
     notification.read = true
@@ -155,7 +155,7 @@ async function markAllRead() {
 
   try {
     await apiPost(
-      '/api/method/backend_custom_app.api.student_notifications.mark_all_student_notifications_read'
+      '/api/method/frontend_custom_app.api.student_notifications.mark_all_student_notifications_read'
     )
     records.value.forEach(notification => {
       notification.read = true

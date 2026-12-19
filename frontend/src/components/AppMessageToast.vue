@@ -130,7 +130,7 @@ export default {
         this.bound = true
         return
       }
-      apiGet('/api/method/backend_custom_app.api.messages.get_message_socket_config').then(function(config) {
+      apiGet('/api/method/frontend_custom_app.api.messages.get_message_socket_config').then(function(config) {
         if (!config || !config.sitename) {
           return
         }

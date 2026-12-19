@@ -196,7 +196,7 @@ export default {
       }
       this.saving = true
       this.errorText = ''
-      apiPost('/api/method/backend_custom_app.api.messages.update_group_send_rules', {
+      apiPost('/api/method/frontend_custom_app.api.messages.update_group_send_rules', {
         group: this.group,
         send_mode: this.selectedMode,
         members: this.selectedUsers()

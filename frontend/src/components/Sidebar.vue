@@ -247,7 +247,7 @@ export default {
     loadUnreadNotifications() {
       var self = this
       return apiGet(
-        '/api/method/backend_custom_app.api.student_notifications.get_student_notifications',
+        '/api/method/frontend_custom_app.api.student_notifications.get_student_notifications',
         { limit: 1 }
       ).then(function(result) {
         var count = 0
@@ -265,7 +265,7 @@ export default {
 
     loadUnreadMessages() {
       var self = this
-      return apiGet('/api/method/backend_custom_app.api.messages.get_unread_counts').then(function(result) {
+      return apiGet('/api/method/frontend_custom_app.api.messages.get_unread_counts').then(function(result) {
         var count = 0
         if (result && result.unread_count) {
           count = Number(result.unread_count)

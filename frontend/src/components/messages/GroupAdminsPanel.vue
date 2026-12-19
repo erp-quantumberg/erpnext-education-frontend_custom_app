@@ -133,7 +133,7 @@ export default {
       var successText = this.isAdmin(member.user) ? 'Group admin dismissed.' : 'Group admin added.'
       this.busy = true
       this.errorText = ''
-      apiPost('/api/method/backend_custom_app.api.messages.' + method, {
+      apiPost('/api/method/frontend_custom_app.api.messages.' + method, {
         group: this.group,
         member: member.user
       }).then(function() {
