@@ -79,7 +79,10 @@ web_include_js = "/assets/frontend_custom_app/js/login_redirect.js?v=1"
 # webform_include_css = {"doctype": "public/css/doctype.css"}
 
 # include js in page
-# page_js = {"page" : "public/js/file.js"}
+# Keep the page script loadable even if the Page module is set to "Education"
+# (so desk routing resolves under the Education workspace). The script file
+# itself lives in this app.
+page_js = {"education-dashboard": "frontend_custom_app/page/education_dashboard/education_dashboard.js"}
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}

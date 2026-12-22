@@ -202,7 +202,7 @@ router.beforeEach(async (to) => {
       }
 
       if (mode === 'staff') {
-        window.top.location.href = '/desk/education-dashboard'
+        window.top.location.href = '/desk/education/education-dashboard'
         return false
       }
     } catch (error) {

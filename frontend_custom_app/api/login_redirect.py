@@ -76,7 +76,7 @@ def redirect_student_after_login(login_manager=None):
 
 	# Education staff land on the education admin dashboard.
 	if roles & set(("Administrator", "System Manager", "Education Manager", "Academics User")):
-		frappe.local.flags.home_page = "/desk/education-dashboard"
+		frappe.local.flags.home_page = "/desk/education/education-dashboard"
 		return
 
 	# Other staff keep Frappe's normal role / portal home-page resolution.
@@ -148,7 +148,7 @@ def get_post_login_home():
 	if get_instructor_record(user) and "Instructor" in roles and not (roles & set(("Administrator", "System Manager", "Education Manager", "Academics User"))):
 		return "/desk/instructor-dashboard"
 	if roles & set(("Administrator", "System Manager", "Education Manager", "Academics User")):
-		return "/desk/education-dashboard"
+		return "/desk/education/education-dashboard"
 	if is_staff(user):
 		return None
 	if "Student" in roles or get_student_record(user):

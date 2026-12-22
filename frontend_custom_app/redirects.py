@@ -32,6 +32,6 @@ def get_role_home_page(user):
         return "desk/instructor-dashboard"
 
     if roles & {"Administrator", "System Manager", "Education Manager", "Academics User"}:
-        return "desk/education-dashboard"
+        return "desk/education/education-dashboard"
 
     return "desk"
