@@ -57,7 +57,9 @@
 
 
 
-              <div class="title-icon">◷</div>
+              <div class="title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
 
 
 
@@ -181,7 +183,9 @@
 
 
 
-              <div class="card-icon">◷</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
 
 
 
@@ -213,7 +217,9 @@
 
 
 
-              <div class="card-icon">▣</div>
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4M16 3v4M4 9h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
 
 
 
@@ -453,7 +459,9 @@
 
 
 
-              <div class="empty-icon">◷</div>
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
 
 
 

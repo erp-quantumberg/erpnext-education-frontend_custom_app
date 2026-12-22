@@ -49,6 +49,11 @@
 				forcePortal();
 				return;
 			}
+			if (home && typeof home === 'string') {
+				try { if (window.localStorage) localStorage.removeItem('last_visited'); } catch (e) {}
+				window.location.href = home.startsWith('http') ? home : (window.location.origin + (home.startsWith('/') ? home : '/' + home));
+				return;
+			}
 			original.apply(ctx, args);
 		}
 

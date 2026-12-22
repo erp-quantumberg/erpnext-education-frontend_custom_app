@@ -259,17 +259,21 @@ h1 {
 .mark-all-button,
 .read-button,
 .error-box button {
-  min-height: 40px;
-  padding: 9px 13px;
+  min-height: 38px;
+  padding: 8px 14px;
   border: 1px solid var(--qb-border, #e5e5ed);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--qb-text, #45455e);
   background: var(--qb-surface, #fff);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
+.refresh-button:hover:not(:disabled),
+.read-button:hover:not(:disabled),
+.error-box button:hover:not(:disabled) { background: var(--qb-surface-soft, #faf8fc); border-color: var(--qb-border-accent, #d8cef4); }
 
 .refresh-button span {
   display: inline-block;
@@ -291,20 +295,26 @@ button:disabled {
 }
 
 .notifications-section {
-  border-top: 1px solid var(--qb-border, #e7e7ef);
+  border: 1px solid var(--qb-border, #e7e7ef);
+  border-radius: 16px;
+  background: var(--qb-surface, #fff);
+  overflow: hidden;
+  box-shadow: 0 8px 24px -18px rgba(35, 30, 60, 0.18);
 }
 
 .list-heading {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 2px;
+  padding: 14px 18px;
   color: var(--qb-muted, #77778d);
   font-size: 12px;
+  background: var(--qb-surface-soft, #faf8fc);
+  border-bottom: 1px solid var(--qb-border, #e7e7ef);
 }
 
 .unread-summary {
-  color: #4a4bd0;
+  color: var(--qb-primary, #4a4bd0);
   font-weight: 700;
 }
 
@@ -313,13 +323,16 @@ button:disabled {
   grid-template-columns: 10px minmax(0, 1fr) auto;
   align-items: start;
   gap: 16px;
-  padding: 18px 16px;
-  border-bottom: 1px solid var(--qb-border, #e7e7ef);
+  padding: 18px 18px;
+  border-bottom: 1px solid var(--qb-border-light, #ececf2);
   background: var(--qb-surface, #fff);
+  transition: background-color 0.15s ease;
 }
+.notification-row:last-child { border-bottom: none; }
+.notification-row:hover { background: var(--qb-surface-soft, #faf8fc); }
 
 .notification-row.is-unread {
-  background: #fbfbff;
+  background: color-mix(in srgb, var(--qb-surface-soft, #faf8fc) 72%, var(--qb-surface, #fff));
 }
 
 .unread-marker {
@@ -329,6 +342,7 @@ button:disabled {
   border-radius: 50%;
   background: var(--qb-primary, #5b5ce2);
   opacity: 0;
+  box-shadow: 0 0 0 4px rgba(91, 92, 226, 0.08);
 }
 
 .unread-marker.visible {

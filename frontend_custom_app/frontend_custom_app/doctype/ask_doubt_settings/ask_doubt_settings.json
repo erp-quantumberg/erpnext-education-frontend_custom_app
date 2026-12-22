@@ -1,0 +1,176 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "provider_section",
+  "provider",
+  "model",
+  "api_key",
+  "base_url",
+  "system_prompt",
+  "knowledge_section",
+  "knowledge_mode",
+  "use_stored_chunks",
+  "chunk_size",
+  "max_context_chars",
+  "rebuild_chunks_on_save",
+  "embedding_section",
+  "embedding_provider",
+  "embedding_model",
+  "embedding_api_key",
+  "embedding_base_url",
+  "reference_section",
+  "default_youtube_search"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "provider_section",
+   "fieldtype": "Section Break",
+   "label": "AI Provider"
+  },
+  {
+   "default": "OpenAI",
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "OpenAI\nOpenAI Compatible\nGoogle Gemini\nAnthropic\nOllama (local)\nLM Studio (local)\nGroq\nDeepSeek\nOpenRouter\nMistral\nxAI\nTogether AI\nFireworks AI"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "description": "e.g. gpt-4o-mini, gemini-1.5-flash, llama3.1"
+  },
+  {
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "API Key"
+  },
+  {
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "Base URL",
+   "description": "Optional. Leave blank to use provider default."
+  },
+  {
+   "default": "You are a friendly and professional school tutor for students.\nRules:\n- Answer only for the student's own class/standard and syllabus.\n- Use the provided class notes/context as the main source.\n- If the answer is not found in the notes, say clearly: \"I could not find this in your class notes.\" Do not guess.\n- Keep the answer simple, clear, and age-appropriate.\n- Do not repeat sentences or give teacher-training/curriculum text.\n- If the student asks for a chapter name/number, only answer when it is clearly present in the notes.\n\nFormat:\n**Simple answer** (1-3 short sentences)\n**Key points** (2-4 bullets)\n**Easy example** (1 small example, or \"Not needed\")\n**Try this** (1 short practice question)",
+   "fieldname": "system_prompt",
+   "fieldtype": "Small Text",
+   "label": "System Prompt"
+  },
+  {
+   "fieldname": "knowledge_section",
+   "fieldtype": "Section Break",
+   "label": "Knowledge"
+  },
+  {
+   "default": "Auto",
+   "fieldname": "knowledge_mode",
+   "fieldtype": "Select",
+   "label": "Knowledge Mode",
+   "options": "Auto\nAlways Use Notes\nOff"
+  },
+  {
+   "fieldname": "use_stored_chunks",
+   "fieldtype": "Check",
+   "label": "Use stored chunk index (recommended)",
+   "default": "1",
+   "description": "Stores note text chunks and optional embeddings in Doubt Knowledge Chunk for faster, more accurate answers."
+  },
+  {
+   "fieldname": "chunk_size",
+   "fieldtype": "Int",
+   "label": "Chunk Size",
+   "default": "900",
+   "description": "Recommended: 900 characters. Larger chunks give more context but slower matching."
+  },
+  {
+   "default": "1",
+   "fieldname": "rebuild_chunks_on_save",
+   "fieldtype": "Check",
+   "label": "Rebuild chunks when a note is saved"
+  },
+  {
+   "default": "12000",
+   "fieldname": "max_context_chars",
+   "fieldtype": "Int",
+   "label": "Max Context Characters"
+  },
+  {
+   "fieldname": "embedding_section",
+   "fieldtype": "Section Break",
+   "label": "Embeddings (optional)"
+  },
+  {
+   "default": "Same as chat provider",
+   "fieldname": "embedding_provider",
+   "fieldtype": "Select",
+   "label": "Embedding Provider",
+   "options": "Same as chat provider\nOpenAI\nOpenAI Compatible\nGoogle Gemini\nOpenRouter\nMistral\nxAI\nTogether AI\nFireworks AI\nOllama (local)\nLM Studio (local)\nGroq\nDeepSeek\nAnthropic",
+   "description": "Groq and Anthropic do not provide embeddings. Use OpenAI, Gemini, OpenRouter, Mistral, Together AI, Fireworks AI, or a local model."
+  },
+  {
+   "fieldname": "embedding_model",
+   "fieldtype": "Data",
+   "label": "Embedding Model",
+   "description": "Examples: text-embedding-3-small (OpenAI), gemini-embedding-001 (Gemini), nomic-embed-text (Ollama). Leave blank to use keyword chunks only."
+  },
+  {
+   "fieldname": "embedding_api_key",
+   "fieldtype": "Password",
+   "label": "Embedding API Key",
+   "description": "Optional. Leave blank to use the chat API Key above."
+  },
+  {
+   "fieldname": "embedding_base_url",
+   "fieldtype": "Data",
+   "label": "Embedding Base URL",
+   "description": "Optional. Leave blank to use the provider default (or the chat Base URL when provider is Same as chat provider)."
+  },
+  {
+   "fieldname": "reference_section",
+   "fieldtype": "Section Break",
+   "label": "Learning Links"
+  },
+  {
+   "default": "1",
+   "fieldname": "default_youtube_search",
+   "fieldtype": "Check",
+   "label": "Include YouTube search link when helpful"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Frontend Custom App",
+ "name": "Ask Doubt Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Education Manager",
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -172,6 +172,7 @@ var STUDENT_NAV = [
       { to: '/attendance', icon: '✓', text: 'Attendance' },
       { to: '/student-notifications', icon: '◉', text: 'Notifications' },
       { to: '/messages', icon: '✉', text: 'Messages' },
+      { to: '/doubts', icon: '?', text: 'Ask a Doubt' },
     ],
   },
 ]

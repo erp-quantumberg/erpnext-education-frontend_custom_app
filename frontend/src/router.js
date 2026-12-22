@@ -64,6 +64,16 @@ const routes = [
         },
       },
       {
+        path: 'doubts',
+        name: 'AskDoubt',
+        component: () => import('@/pages/AskDoubt.vue'),
+        meta: {
+          requiresAuth: true,
+          allowed: ['student'],
+          fixed: true,
+        },
+      },
+      {
         path: 'student-notifications',
         name: 'StudentNotifications',
         component: () => import('@/pages/StudentNotifications.vue'),

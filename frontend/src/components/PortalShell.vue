@@ -69,7 +69,7 @@ export default {
     },
     contentClass() {
       var classes = []
-      if (this.$route.name === 'Messages') {
+      if (this.$route.name === 'Messages' || this.$route.meta.fixed) {
         classes.push('portal-content-fixed')
       }
       if (this.isEmbedded) {
