@@ -6,7 +6,7 @@
       class="portal-avatar-button"
       :aria-expanded="open ? 'true' : 'false'"
       aria-label="Account menu"
-      @click.stop="open = !open"
+      @click.stop="toggle"
     >
       <img
         v-if="photoUrl && !photoBroken"
@@ -18,15 +18,22 @@
       <span v-else class="portal-avatar-initials">{{ initials }}</span>
     </button>
 
-    <template v-if="open">
+    <Teleport to="body">
       <button
+        v-if="open"
         type="button"
         class="portal-avatar-backdrop"
         aria-label="Close account menu"
         @click.stop="close"
       ></button>
 
-      <div ref="menu" class="portal-avatar-menu" @click.stop>
+      <div
+        v-if="open"
+        ref="menu"
+        class="portal-avatar-menu"
+        :style="menuStyle"
+        @click.stop
+      >
         <div class="portal-avatar-menu-head">
           <span class="portal-avatar-menu-badge">
             <img
@@ -64,7 +71,7 @@
           <span>{{ loggingOut ? 'Logging out…' : 'Logout' }}</span>
         </button>
       </div>
-    </template>
+    </Teleport>
   </div>
 </template>
 
@@ -99,6 +106,7 @@ export default {
       open: false,
       loggingOut: false,
       photoBroken: false,
+      menuStyle: {},
     }
   },
   computed: {
@@ -121,7 +129,7 @@ export default {
       this.photoBroken = false
     },
     $route() {
-      this.open = false
+      this.close()
     },
   },
   mounted() {
@@ -129,26 +137,61 @@ export default {
     this.onDocumentClick = function(event) {
       if (!self.open) return
       var wrap = self.$refs.wrap
+      var menu = self.$refs.menu
       if (wrap && wrap.contains(event.target)) return
-      self.open = false
+      if (menu && menu.contains(event.target)) return
+      self.close()
     }
     this.onDocumentKey = function(event) {
       if (event.key === 'Escape') {
-        self.open = false
+        self.close()
       }
+    }
+    this.onViewportChange = function() {
+      if (self.open) self.positionMenu()
     }
     document.addEventListener('click', this.onDocumentClick)
     document.addEventListener('keydown', this.onDocumentKey)
+    window.addEventListener('resize', this.onViewportChange)
+    window.addEventListener('scroll', this.onViewportChange, true)
   },
   beforeUnmount() {
-    if (this.onDocumentClick) {
-      document.removeEventListener('click', this.onDocumentClick)
-    }
-    if (this.onDocumentKey) {
-      document.removeEventListener('keydown', this.onDocumentKey)
+    if (this.onDocumentClick) document.removeEventListener('click', this.onDocumentClick)
+    if (this.onDocumentKey) document.removeEventListener('keydown', this.onDocumentKey)
+    if (this.onViewportChange) {
+      window.removeEventListener('resize', this.onViewportChange)
+      window.removeEventListener('scroll', this.onViewportChange, true)
     }
   },
   methods: {
+    toggle() {
+      if (this.open) {
+        this.close()
+        return
+      }
+      this.open = true
+      this.$nextTick(this.positionMenu)
+    },
+    positionMenu() {
+      var btn = this.$refs.button
+      if (!btn) return
+      var rect = btn.getBoundingClientRect()
+      var menuWidth = 262
+      var gap = 8
+      var right = Math.max(8, window.innerWidth - rect.right)
+      var maxWidth = Math.max(220, window.innerWidth - 16)
+      var width = Math.min(menuWidth, maxWidth)
+      if (right + width > window.innerWidth - 8) {
+        right = 8
+      }
+      this.menuStyle = {
+        position: 'fixed',
+        top: Math.round(rect.bottom + gap) + 'px',
+        right: Math.round(right) + 'px',
+        width: width + 'px',
+        zIndex: 10050,
+      }
+    },
     close() {
       this.open = false
     },
@@ -214,24 +257,21 @@ export default {
 .portal-avatar-initials {
   line-height: 1;
 }
+</style>
 
+<style>
 .portal-avatar-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 8900;
+  z-index: 10040;
   border: 0;
   padding: 0;
   margin: 0;
-  background: rgba(15, 23, 42, 0.32);
-  cursor: pointer;
+  background: transparent;
+  cursor: default;
 }
 
 .portal-avatar-menu {
-  position: absolute;
-  z-index: 8950;
-  top: calc(100% + 8px);
-  right: 0;
-  width: min(262px, calc(100vw - 24px));
   box-sizing: border-box;
   padding: 12px;
   border: 1px solid var(--qb-border, #e7ddf0);
@@ -267,6 +307,8 @@ export default {
 .portal-avatar-menu-badge .portal-avatar-image {
   width: 100%;
   height: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 .portal-avatar-menu-meta {
@@ -304,17 +346,17 @@ export default {
   color: var(--qb-text, #321247);
 }
 
-.portal-avatar-menu-row :deep(.language-translator) {
+.portal-avatar-menu-row .language-translator {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.portal-avatar-menu-row :deep(.language-translator-select) {
+.portal-avatar-menu-row .language-translator-select {
   display: none;
 }
 
-.portal-avatar-menu-row :deep(.language-translator-button) {
+.portal-avatar-menu-row .language-translator-button {
   width: 42px;
   height: 30px;
   padding: 0;
@@ -325,20 +367,20 @@ export default {
   font-size: 0;
 }
 
-.portal-avatar-menu-row :deep(.language-translator-button svg) {
+.portal-avatar-menu-row .language-translator-button svg {
   width: 18px;
   height: 18px;
 }
 
-.portal-avatar-menu-row :deep(.language-translator-menu) {
+.portal-avatar-menu-row .language-translator-menu {
   top: calc(100% + 6px);
   right: 0;
   left: auto;
   min-width: 130px;
-  z-index: 9000;
+  z-index: 10060;
 }
 
-.portal-avatar-menu-row :deep(.portal-theme-toggle) {
+.portal-avatar-menu-row .portal-theme-toggle {
   transform: scale(0.88);
   transform-origin: right center;
 }

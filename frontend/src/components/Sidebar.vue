@@ -1,8 +1,5 @@
 <template>
   <div class="sidebar-root">
-    <PortalThemeToggle
-      class="sidebar-theme-toggle"
-    />
     <aside class="desktop-sidebar">
       <div class="sidebar-inner">
         <router-link to="/" class="brand brand-link" aria-label="Go to dashboard">
@@ -68,7 +65,6 @@
 import { clearContext, getContext, portalMode } from '@/lib/context'
 import { clearCsrfToken } from '@/lib/csrf'
 import { apiGet } from '@/lib/api'
-import PortalThemeToggle from '@/components/PortalThemeToggle.vue'
 
 var STAFF_NAV = [
   {
@@ -111,9 +107,7 @@ var INSTRUCTOR_NAV = [
 
 export default {
   name: 'Sidebar',
-  components: {
-    PortalThemeToggle,
-  },
+  components: {},
 
   data() {
     return {
@@ -235,6 +229,12 @@ export default {
 </script>
 
 <style scoped>
+.sidebar-root {
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+}
+
 .desktop-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
@@ -288,12 +288,6 @@ export default {
   margin: 16px 0 8px;
 }
 
-.sidebar-theme-toggle {
-  position: fixed;
-  z-index: 1001;
-  left: 17px;
-  bottom: 80px;
-}
 
 .drawer-theme-toggle {
   margin: 12px 0;
@@ -551,8 +545,5 @@ export default {
     display: none;
   }
 
-  .sidebar-theme-toggle {
-    display: none;
-  }
 }
 </style>
