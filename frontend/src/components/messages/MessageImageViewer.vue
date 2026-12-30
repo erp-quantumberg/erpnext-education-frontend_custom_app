@@ -62,7 +62,7 @@ export default {
   justify-content: space-between;
   gap: 10px;
   padding: 8px 10px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .viewer-name {

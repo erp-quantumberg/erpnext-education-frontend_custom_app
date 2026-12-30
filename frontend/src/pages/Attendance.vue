@@ -3,25 +3,25 @@
     <main class="main-content">
       <!-- HEADER -->
       <section class="page-header page-top-safe">
-        <div>
-          <div class="breadcrumb">
-            Education
-            <span>/</span>
-            {{ isStudent ? 'My Attendance' : 'Attendance' }}
+        <PortalMenuButton />
+        <div class="header-copy">
+          <div class="title-row">
+            <div class="title-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <path d="M8 3v3M16 3v3M4 9h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                <rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                <path d="m9 14 2 2 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h1>{{ isStudent ? 'My Attendance' : 'Student Attendance' }}</h1>
           </div>
-          <h1>{{ isStudent ? 'My Attendance' : 'Student Attendance' }}</h1>
-          <p v-if="isStudent">
-            Your attendance, monthly summary and leave requests.
-          </p>
-          <p v-else>
-            Track attendance, presence and leave records
-            directly from Frappe Education.
-          </p>
+          <p class="page-subtitle" v-if="isStudent">Your attendance, monthly summary and leave requests.</p>
+          <p class="page-subtitle" v-else>Track attendance, presence and leave records in one place.</p>
         </div>
         <div class="header-actions">
           <button
             v-if="isInstructor"
-            class="refresh-button leave-action"
+            class="action-button leave-action"
             type="button"
             @click="scrollToAttendancePanel"
           >
@@ -30,7 +30,7 @@
           </button>
           <button
             v-if="isInstructor"
-            class="refresh-button leave-action"
+            class="action-button leave-action"
             type="button"
             @click="scrollToLeavePanel"
           >
@@ -39,23 +39,15 @@
           </button>
           <button
             v-if="isStudent"
-            class="refresh-button leave-action"
+            class="action-button leave-action"
             type="button"
             @click="openLeaveModal"
           >
             <span>✉</span>
             Apply for Leave
           </button>
-          <button
-            class="refresh-button"
-            @click="reloadAll"
-            :disabled="loading"
-          >
-            <span :class="{ spinning: loading }">↻</span>
-            {{ loading ? 'Refreshing...' : 'Refresh' }}
-          </button>
+
         </div>
-        <PortalMenuButton />
       </section>
 
       <!-- ERROR -->
@@ -253,7 +245,7 @@
           </span>
         </div>
         <!-- Leave -->
-        <div class="summary-card">
+        <div class="summary-card leave-summary-card">
           <div class="card-top">
             <div class="summary-icon orange">
               ◷
@@ -270,6 +262,22 @@
           </span>
         </div>
       </section>
+
+      <button
+        v-if="!error && isStudent"
+        type="button"
+        class="mobile-leave-cta"
+        @click="openLeaveModal"
+      >
+        <span class="mobile-leave-cta-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3v3M16 3v3M4 9h16" />
+            <rect x="3" y="5" width="18" height="16" rx="2.5" />
+            <path d="M12 13v4M10 15h4" />
+          </svg>
+        </span>
+        <span>Apply for Leave</span>
+      </button>
 
       <!-- =====================================================
            STUDENT CALENDAR
@@ -316,7 +324,7 @@
                   class="calendar-event-label"
                   :class="`event-${type}`"
                 >
-                  {{ calendarEventLabel(type) }}
+                  {{ (type === 'holiday' || type === 'tentative-holiday') && cell.holiday && cell.holiday.name ? cell.holiday.name : calendarEventLabel(type) }}
                 </span>
               </span>
             </button>
@@ -387,12 +395,11 @@
         </div>
 
         <p
-          v-if="holidaySource === 'builtin_central_2026'"
+          v-if="holidayNote"
           class="calendar-holiday-note"
         >
-          Holidays shown from the Central Government of India gazetted
-          calendar (reference). Configure a Company Holiday List to use a
-          state-specific calendar.
+          {{ holidayNote }}
+          <template v-if="holidayListName"> ({{ holidayListName }})</template>
         </p>
       </section>
 
@@ -517,7 +524,7 @@
             {{ takeError }}
           </span>
           <button
-            class="refresh-button leave-action"
+            class="action-button leave-action"
             type="button"
             :disabled="takeSaving"
             @click="saveRoster"
@@ -542,8 +549,7 @@
               </span>
               <h2>Attendance Overview</h2>
               <p>
-                Current attendance status from the Education
-                module.
+                Your current attendance status.
               </p>
             </div>
             <div class="total-badge">
@@ -611,7 +617,7 @@
             </span>
             <h2>{{ isStudent ? 'My Attendance History' : 'Recent Attendance' }}</h2>
             <p>
-              Latest attendance records from Frappe Education.
+              Your latest attendance records.
             </p>
           </div>
           <span class="record-count">
@@ -768,8 +774,7 @@
           </div>
           <h3>No attendance records</h3>
           <p>
-            Attendance records created in Frappe Education
-            will appear here.
+            Your attendance records will appear here.
           </p>
         </div>
       </section>
@@ -796,7 +801,7 @@
           <button
             v-if="isStudent"
             type="button"
-            class="refresh-button leave-action"
+            class="action-button leave-action"
             @click="openLeaveModal"
           >
             <span>✉</span>
@@ -979,7 +984,7 @@
 
           <div class="modal-footer">
             <button
-              class="refresh-button"
+              class="action-button"
               type="button"
               :disabled="leaveSaving"
               @click="closeLeaveModal"
@@ -987,7 +992,7 @@
               Cancel
             </button>
             <button
-              class="refresh-button leave-action"
+              class="action-button leave-action"
               type="button"
               :disabled="leaveSaving"
               @click="submitLeave"
@@ -1708,11 +1713,12 @@ const calendarSchedules = ref([])
 const holidayYear = ref(null)
 const holidaySource = ref('')
 const holidayNote = ref('')
+const holidayListName = ref('')
 
 async function loadHolidays(year) {
   try {
     const response = await fetch(
-      `/api/method/frontend_custom_app.api.holidays.get_holidays?year=${year}`,
+      `/api/method/frontend_custom_app.api.holidays.get_holidays?payload=${encodeURIComponent(JSON.stringify({ year }))}`,
       { credentials: 'include', headers: { Accept: 'application/json' } }
     )
 
@@ -1726,6 +1732,7 @@ async function loadHolidays(year) {
     holidays.value = data.message.holidays || []
     holidaySource.value = data.message.source || ''
     holidayNote.value = data.message.note || ''
+    holidayListName.value = data.message.holiday_list || ''
   } catch (err) {
     console.warn('Holidays API error:', err)
   }
@@ -2541,65 +2548,27 @@ onBeforeUnmount(() => {
 
 
 .page-header {
-
-
-
-
-
-
-
   display: flex;
-
-
-
-
-
-
-
-  align-items: flex-end;
-
-
-
-
-
-
-
-  justify-content: space-between;
-
-
-
-
-
-
-
-  gap: 25px;
-
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 14px 18px;
   flex-wrap: wrap;
-
   min-width: 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   margin-bottom: 30px;
-
-
-
-
-
-
-
+}
+.page-header > :deep(.portal-menu-button) { flex: 0 0 auto; order: -1; }
+.page-header .header-copy { flex: 1 1 180px; min-width: 0; }
+.page-header .header-actions { margin-left: auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+@media (max-width: 1023px) {
+  .page-header {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+  }
+  .page-header > :deep(.portal-menu-button) { grid-column: 1; grid-row: 1; margin-top: 2px; }
+  .page-header > .header-copy { grid-column: 2; grid-row: 1; min-width: 0; }
+  .page-header .header-actions { grid-column: 1 / -1; width: 100%; margin-left: 0; }
 }
 
 
@@ -2752,7 +2721,24 @@ onBeforeUnmount(() => {
 
 
 
-.page-header h1{
+.header-copy { flex: 1 1 180px; min-width: 0; }
+.title-row { display:flex; align-items:center; gap:12px; min-width:0; }
+.title-icon { width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; border-radius:12px; background:var(--qb-surface-soft,#f8f5fa); color:var(--qb-primary-text,#453d89); }
+.page-header .page-subtitle { margin:8px 0 0; color:var(--qb-muted,#64748b); font-size:14px; line-height:1.5; }
+.page-header h1 {
+  margin: 0;
+  color: var(--qb-text-strong, #1e293b);
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 768px) {
+  .title-icon { width:40px; height:40px; flex-basis:40px; }
+  .page-header h1 { font-size: 22px; }
+  .page-header .page-subtitle { font-size: 13px; }
+}
+.page-header h1.old-unused{
 
 
 
@@ -2920,7 +2906,7 @@ onBeforeUnmount(() => {
 
 
 
-.refresh-button{
+.action-button{
 
 
 
@@ -3120,7 +3106,7 @@ onBeforeUnmount(() => {
 
 
 
-.refresh-button:hover {
+.action-button:hover {
 
 
 
@@ -3168,7 +3154,7 @@ onBeforeUnmount(() => {
 
 
 
-.refresh-button:disabled {
+.action-button:disabled {
 
 
 
@@ -3216,7 +3202,7 @@ onBeforeUnmount(() => {
 
 
 
-.refresh-button span{
+.action-button span{
 
 
 
@@ -10788,7 +10774,7 @@ tbody tr:hover {
     max-width: 430px;
     font-size: 11px;
     line-height: 1.5;
-  }  .refresh-button {
+  }  .action-button {
 
 
 
@@ -13041,15 +13027,15 @@ tbody tr:hover {
 }
 
 .leave-action {
-  background: linear-gradient(105deg, #453D89, #C8499A);
-  color: #fff;
-  border: none;
-  box-shadow: 0 6px 16px rgba(69, 61, 137, 0.25);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #334155);
+  border: 1px solid var(--qb-border, #dbe3ee);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .leave-action:hover:not(:disabled) {
-  background: linear-gradient(105deg, #3d3578, #b83d8b);
-  filter: brightness(1.02);
+  background: var(--qb-surface-soft, #f8fafc);
+  filter: none;
 }
 
 /* =====================================================
@@ -13904,7 +13890,7 @@ button.calendar-cell:focus-visible {
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
-  .modal-footer .refresh-button {
+  .modal-footer .action-button {
     flex: 1 1 130px;
     min-height: 44px;
   }
@@ -13929,7 +13915,7 @@ button.calendar-cell:focus-visible {
     gap: 12px;
   }
 
-  .leave-panel .panel-header > .refresh-button {
+  .leave-panel .panel-header > .action-button {
     width: 100%;
     min-height: 44px;
     justify-content: center;
@@ -13957,7 +13943,7 @@ button.calendar-cell:focus-visible {
     gap: 8px;
   }
 
-  .header-actions .refresh-button {
+  .header-actions .action-button {
     flex: 1 1 145px;
     width: auto;
     min-width: 0;
@@ -14089,5 +14075,86 @@ button.calendar-cell:focus-visible {
     max-height: min(82vh, 720px);
   }
 }
+
+
+/* Attendance visual refresh */
+.summary-card {
+  border-radius: 18px;
+  border: 1px solid var(--qb-border, #e2e8f0);
+  background: var(--qb-surface, #ffffff);
+  box-shadow: 0 8px 24px rgba(69, 61, 137, 0.05);
+}
+.summary-value { color: var(--qb-text-strong, #1e293b); }
+.summary-label, .summary-note { color: var(--qb-muted, #64748b); }
+.filter-panel, .panel, .attendance-panel, .history-panel, .leave-panel, .table-panel {
+  background: var(--qb-surface, #fff);
+  border: 1px solid var(--qb-border, #e2e8f0);
+  box-shadow: 0 8px 24px rgba(69, 61, 137, 0.05);
+}
+.filter-field input, .filter-field select {
+  background: var(--qb-surface, #fff);
+  color: var(--qb-text, #334155);
+  border: 1px solid var(--qb-border, #e2e8f0);
+}
+.clear-filter-btn, .action-button {
+  border-radius: 10px;
+}
+.status-present { background: rgba(34,197,94,.12); color: #16a34a; }
+.status-absent { background: rgba(239,68,68,.12); color: #dc2626; }
+.status-leave { background: rgba(245,158,11,.14); color: #d97706; }
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .filter-panel,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .attendance-panel,
+html[data-theme="dark"] .history-panel,
+html[data-theme="dark"] .leave-panel,
+html[data-theme="dark"] .table-panel {
+  box-shadow: none;
+  border-color: var(--qb-border, #2d2938);
+  background: var(--qb-surface, #17151f);
+}
+html[data-theme="dark"] .filter-field input,
+html[data-theme="dark"] .filter-field select {
+  background: var(--qb-surface-soft, #1b1826);
+  color: var(--qb-text, #f8f6fc);
+  border-color: var(--qb-border, #2d2938);
+}
+
+
+/* Dark theme calendar + leave modal fixes */
+html[data-theme="dark"] .calendar-cell { background: var(--qb-surface-soft, #1b1826); color: var(--qb-text, #f8f6fc); border-color: var(--qb-border, #2d2938); }
+html[data-theme="dark"] .calendar-cell strong { color: var(--qb-text, #f8f6fc); }
+html[data-theme="dark"] .calendar-cell.is-present { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.35); }
+html[data-theme="dark"] .calendar-cell.is-absent { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.35); }
+html[data-theme="dark"] .calendar-cell.is-leave { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.35); }
+html[data-theme="dark"] .calendar-cell.is-holiday { background: rgba(124,58,237,0.18); border-color: rgba(124,58,237,0.35); }
+html[data-theme="dark"] .calendar-cell.is-holiday-tentative { background: rgba(192,132,252,0.14); border-color: rgba(192,132,252,0.3); }
+html[data-theme="dark"] .calendar-event-label.event-present { background: rgba(34,197,94,0.2); color: #86efac; }
+html[data-theme="dark"] .calendar-event-label.event-absent { background: rgba(239,68,68,0.2); color: #fca5a5; }
+html[data-theme="dark"] .calendar-event-label.event-leave { background: rgba(245,158,11,0.2); color: #fcd34d; }
+html[data-theme="dark"] .calendar-event-label.event-holiday { background: rgba(124,58,237,0.22); color: #d8b4fe; }
+html[data-theme="dark"] .calendar-event-label.event-tentative-holiday { background: rgba(192,132,252,0.18); color: #e9d5ff; }
+html[data-theme="dark"] button.calendar-cell:hover { border-color: var(--qb-primary, #8e7cc8); box-shadow: none; }
+
+html[data-theme="dark"] .modal-card { background: var(--qb-surface, #17151f); border: 1px solid var(--qb-border, #2d2938); box-shadow: none; }
+html[data-theme="dark"] .modal-header { border-bottom: 1px solid var(--qb-border, #2d2938); }
+html[data-theme="dark"] .modal-header h2 { color: var(--qb-text-strong, #ffffff); }
+html[data-theme="dark"] .modal-header p { color: var(--qb-muted, #c6c0d0); }
+html[data-theme="dark"] .modal-close { background: var(--qb-surface-soft, #1b1826); color: var(--qb-text, #f8f6fc); border-color: var(--qb-border, #2d2938); }
+html[data-theme="dark"] .modal-close:hover { background: #2a2635; color: var(--qb-text, #f8f6fc); }
+html[data-theme="dark"] .modal-field span,
+html[data-theme="dark"] .modal-field label { color: var(--qb-text, #f8f6fc); }
+html[data-theme="dark"] .modal-field input,
+html[data-theme="dark"] .modal-field textarea,
+html[data-theme="dark"] .modal-field select {
+  background: var(--qb-surface-soft, #1b1826);
+  color: var(--qb-text, #f8f6fc);
+  border: 1px solid var(--qb-border, #2d2938);
+}
+html[data-theme="dark"] .modal-field input::placeholder,
+html[data-theme="dark"] .modal-field textarea::placeholder { color: #9a93a8; }
+html[data-theme="dark"] .modal-success { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.3); color: #86efac; }
+html[data-theme="dark"] .field-hint { color: var(--qb-muted, #c6c0d0); }
+html[data-theme="dark"] .field-error { color: #fca5a5; }
 
 </style>

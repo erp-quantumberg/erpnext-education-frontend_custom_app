@@ -277,7 +277,7 @@ export default {
       return out.toUpperCase()
     },
     colorFor(value) {
-      var palette = ['#453D89', '#7c6ee6', '#C8499A', '#0ea5a4', '#d97706', '#2563eb', '#7c3aed', '#be185d']
+      var palette = ['#c8499a', '#a8558a', '#d46aa8', '#0ea5a4', '#d97706', '#be5a9a', '#9d5c8f', '#be185d']
       var text = String(value || '')
       var hash = 0
       for (var i = 0; i < text.length; i = i + 1) {
@@ -334,7 +334,7 @@ export default {
   border: 1px solid var(--qb-border, #e7dff8);
   border-radius: 16px;
   background: var(--qb-surface, #ffffff);
-  box-shadow: 0 18px 48px rgba(69, 61, 137, 0.24);
+  box-shadow: 0 18px 48px rgba(200, 73, 154, 0.24);
 }
 .member-picker-body {
   max-height: 320px;
@@ -383,7 +383,7 @@ export default {
   background: var(--qb-surface, #ffffff);
 }
 .picker-search-icon {
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-brand-violet, #c8499a);
   font-size: 15px;
 }
 .picker-search {
@@ -417,7 +417,7 @@ export default {
 }
 .picker-filter-active {
   border-color: transparent;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .picker-error,
@@ -444,7 +444,7 @@ export default {
   max-width: 100%;
   box-sizing: border-box;
   padding: 4px 8px;
-  border: 1px solid var(--qb-border-accent, #d8cef4);
+  border: 1px solid var(--qb-border-accent, #f0dce8);
   border-radius: 999px;
   background: var(--qb-surface-soft, #f8f6ff);
   color: var(--qb-primary-text, #453d89);
@@ -543,7 +543,7 @@ html[data-theme="dark"] .picker-chip-remove {
 .picker-row-tag,
 .picker-row-mark {
   flex: 0 0 auto;
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-brand-violet, #c8499a);
   font-size: 10px;
   font-weight: 800;
 }
@@ -571,7 +571,7 @@ html[data-theme="dark"] .picker-chip-remove {
 }
 .picker-submit {
   border: 1px solid transparent;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .picker-close:focus-visible,
@@ -580,7 +580,7 @@ html[data-theme="dark"] .picker-chip-remove {
 .picker-chip-remove:focus-visible,
 .picker-cancel:focus-visible,
 .picker-submit:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 @media (max-width: 375px) {

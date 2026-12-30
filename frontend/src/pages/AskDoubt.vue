@@ -3,6 +3,7 @@
     <main class="main-content">
       <div class="ask-shell">
         <section class="page-header page-top-safe">
+        <PortalMenuButton />
         <div class="header-left">
           <div class="title-row">
             <div class="title-icon" aria-hidden="true">
@@ -12,11 +13,9 @@
                 <path d="M8 7h7M8 10h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
               </svg>
             </div>
-            <div>
-              <h1>Ask a Doubt</h1>
-              <p>Get clear, class-based answers from your notes.</p>
-            </div>
+            <h1>Ask a Doubt</h1>
           </div>
+          <p class="page-subtitle">Get clear, class-based answers from your notes.</p>
         </div>
         <div class="header-actions">
           <div class="header-badges">
@@ -30,7 +29,6 @@
             </span>
           </div>
           <img :src="doubtGif" alt="" class="header-bot" aria-hidden="true" />
-          <PortalMenuButton />
         </div>
       </section>
 
@@ -47,6 +45,7 @@
         <section class="chat-card">
           <div class="chat-head">
             <div class="chat-head-left">
+              <img :src="doubtGif" alt="" class="chat-mascot" aria-hidden="true" />
               <div class="tutor-avatar" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
                   <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z" fill="currentColor"/>
@@ -586,9 +585,9 @@ onMounted(async () => {
 
 .page-header {
   display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:16px;
+  justify-content:flex-start;
+  align-items:flex-start;
+  gap:12px 16px;
   margin:0;
   padding:18px 22px 16px;
   flex-wrap:wrap;
@@ -596,6 +595,19 @@ onMounted(async () => {
   background:transparent;
   border-bottom:1px solid var(--qb-border-light);
   border-radius:0;
+}
+.page-header > :deep(.portal-menu-button) { order:-1; flex:0 0 auto; }
+.header-left { flex: 1 1 180px; min-width: 0; }
+@media (max-width: 1023px) {
+  .page-header {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+  }
+  .page-header > :deep(.portal-menu-button) { grid-column: 1; grid-row: 1; margin-top: 2px; }
+  .page-header > .header-left { grid-column: 2; grid-row: 1; min-width: 0; }
+  .page-header .header-actions { grid-column: 1 / -1; width: 100%; margin-left: 0; justify-content:flex-start; }
 }
 .title-row { display:flex; gap:12px; align-items:center; }
 .title-icon { width:40px; height:40px; border-radius:13px; background:var(--qb-surface-soft); color:var(--qb-primary); display:flex; align-items:center; justify-content:center; border:1px solid var(--qb-border); flex-shrink:0; }
@@ -629,6 +641,7 @@ h1 { margin:0; font-size:23px; line-height:1.2; color:var(--qb-text-strong); fon
 .chat-head { padding:16px 20px; border-bottom:1px solid var(--qb-border-light); display:flex; justify-content:space-between; gap:16px; align-items:center; background:transparent; flex-shrink:0; border-radius:0; }
 .chat-head-left { display:flex; align-items:center; gap:11px; }
 .tutor-avatar { width:38px; height:38px; border-radius:12px; background:var(--qb-surface-soft); color:var(--qb-primary); display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--qb-border); }
+.chat-mascot { display:none; }
 .chat-head h2 { margin:0; font-size:15px; color:var(--qb-text-strong); font-weight:650; }
 .muted { margin:3px 0 0; color:var(--qb-muted); font-size:12px; display:flex; align-items:center; gap:7px; }
 .status-dot { width:7px; height:7px; border-radius:50%; background:#3fb67a; display:inline-block; }
@@ -797,7 +810,7 @@ h1 { margin:0; font-size:23px; line-height:1.2; color:var(--qb-text-strong); fon
   }
   .ask-shell { --outer-radius: 22px; }
   h1 { font-size:20px; }
-  .page-header { padding:12px 12px 10px; gap:8px; flex-wrap:nowrap; }
+  .page-header { padding:12px 12px 10px; gap:8px; flex-wrap:wrap; }
   .header-left { min-width:0; }
   .title-row > div:last-child { min-width:0; }
   .header-badges { display:none; }
@@ -819,5 +832,10 @@ h1 { margin:0; font-size:23px; line-height:1.2; color:var(--qb-text-strong); fon
   .title-icon { width:34px; height:34px; }
   .header-bot { width:38px; height:42px; }
   .header-actions { gap:8px; margin-left:auto; }
+}
+
+.page-subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.header-left :deep(.portal-menu-button), .page-header :deep(.portal-menu-button) {
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px; flex: 0 0 36px; font-size: 18px;
 }
 </style>

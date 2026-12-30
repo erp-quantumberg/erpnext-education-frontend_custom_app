@@ -38,33 +38,42 @@ frappe.pages['messages'].on_page_load = function (wrapper) {
         frame.style.height = Math.max(available, 320) + 'px';
     }
 
-    function mountTopbar() {
-        function run() {
-            if (window.backendDashboardTopbarCreate) {
-                window.backendDashboardTopbarCreate(frappe.pages['messages'], 'User');
-            }
-        }
-        if (window.backendDashboardTopbarCreate) {
-            run();
-        } else {
-            $.getScript('/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=12').done(run);
+    function removeTopbar() {
+        var bars = document.querySelectorAll('.backend-dashboard-topbar');
+        bars.forEach(function (bar) { bar.remove(); });
+        var pageHead = page.page_head && page.page_head[0];
+        if (pageHead) {
+            pageHead.classList.add('backend-dashboard-page-head');
         }
     }
 
+    function syncFrameTheme() {
+        if (window.backendDashboardThemeSync && window.backendDashboardThemeSync.apply) {
+            window.backendDashboardThemeSync.apply();
+        }
+    }
+    frame.addEventListener('load', syncFrameTheme);
     frame.src = '/assets/frontend_custom_app/frontend/index.html?_=' + Date.now() + getRoute();
-    mountTopbar();
+    removeTopbar();
     fitFrame();
+    syncFrameTheme();
+    setTimeout(function () { fitFrame(); syncFrameTheme(); }, 150);
+    setTimeout(function () { fitFrame(); syncFrameTheme(); }, 600);
     window.addEventListener('resize', fitFrame);
 };
 
 frappe.pages['messages'].on_page_show = function () {
-    if (window.backendDashboardTopbarCreate) {
-        window.backendDashboardTopbarCreate(frappe.pages['messages'], 'User');
-    } else {
-        $.getScript('/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=12').done(function () {
-            if (window.backendDashboardTopbarCreate) {
-                window.backendDashboardTopbarCreate(frappe.pages['messages'], 'User');
-            }
-        });
+    var bars = document.querySelectorAll('.backend-dashboard-topbar');
+    bars.forEach(function (bar) { bar.remove(); });
+    var page = frappe.pages['messages'];
+    var pageHead = page && page.page_head && page.page_head[0];
+    if (pageHead) {
+        pageHead.classList.add('backend-dashboard-page-head');
+        pageHead.style.setProperty('display', 'none', 'important');
+    }
+    var frame = document.querySelector('#page-messages iframe');
+    if (frame) {
+        var available = Math.floor(window.innerHeight - frame.getBoundingClientRect().top - 8);
+        frame.style.height = Math.max(available, 320) + 'px';
     }
 };

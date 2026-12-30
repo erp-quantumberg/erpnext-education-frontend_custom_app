@@ -89,7 +89,7 @@ export default {
 .composer-menu-item:hover,
 .composer-menu-item:focus-visible {
   background: var(--qb-surface-soft, #f8f6ff);
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 1px;
 }
 .composer-menu-icon {
@@ -104,7 +104,7 @@ export default {
 .icon-emoji,
 .icon-poll {
   color: var(--qb-primary-text, #453d89);
-  background: var(--qb-surface-soft, #f1ecff);
+  background: var(--qb-surface-soft, #fdf2f8);
 }
 .icon-photo {
   color: #c026d3;
@@ -115,8 +115,8 @@ export default {
   background: #e7faef;
 }
 .icon-document {
-  color: #2563eb;
-  background: #eaf1ff;
+  color: #c8499a;
+  background: #fdf2f8;
 }
 .icon-audio {
   color: #ea580c;
@@ -127,7 +127,7 @@ export default {
   background: #e6faf8;
 }
 html[data-theme="dark"] .icon-poll {
-  background: rgba(69, 61, 137, 0.14);
+  background: rgba(200, 73, 154, 0.14);
 }
 html[data-theme="dark"] .icon-photo {
   background: rgba(192, 38, 211, 0.14);

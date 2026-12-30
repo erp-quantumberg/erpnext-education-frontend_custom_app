@@ -39,7 +39,7 @@ frappe.pages['instructor-dashboard'].on_page_load = function (wrapper) {
         if (window.backendDashboardTopbarCreate) {
             run();
         } else {
-            $.getScript('/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=12').done(run);
+            $.getScript('/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=16').done(run);
         }
     }
 
@@ -52,7 +52,7 @@ frappe.pages['instructor-dashboard'].on_page_show = function () {
     if (window.backendDashboardTopbarCreate) {
         window.backendDashboardTopbarCreate(frappe.pages['instructor-dashboard'], 'Instructor');
     } else {
-        $.getScript('/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=12').done(function () {
+        $.getScript('/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=16').done(function () {
             if (window.backendDashboardTopbarCreate) {
                 window.backendDashboardTopbarCreate(frappe.pages['instructor-dashboard'], 'Instructor');
             }

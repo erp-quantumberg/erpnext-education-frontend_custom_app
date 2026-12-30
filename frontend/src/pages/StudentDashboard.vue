@@ -1,9 +1,15 @@
 <template>
   <div class="student-dashboard">
     <div class="student-main-content">
-<section class="student-hero" :class="{ 'bell-open': notificationsOpen, 'language-open': languageMenuOpen }">
+      <section v-if="isStudent" class="mobile-dashboard-greeting">
+        <p class="mobile-dashboard-greeting-line">{{ greeting }}, {{ studentDisplayName }} 👋</p>
+        <p class="mobile-dashboard-greeting-meta">{{ todayLabel }}<span v-if="todayClassLabel"> · {{ todayClassLabel }}</span></p>
+      </section>
+<section class="student-hero" :class="{ 'bell-open': notificationsOpen }">
 
           <div class="student-hero-main">
+
+            <PortalMenuButton />
 
             <div class="student-hero-text">
 
@@ -14,12 +20,6 @@
             </div>
 
             <div class="student-header-actions">
-              <LanguageTranslator
-                ref="languageTranslator"
-                class="student-language-translator"
-                @open-change="onLanguageMenuChange"
-              />
-
               <div class="bell-wrap" ref="bellWrap">
 
               <button
@@ -165,7 +165,12 @@
 
             </div>
 
-            <PortalMenuButton />
+              <PortalAvatarMenu
+                class="desktop-dashboard-avatar"
+                :name="studentDisplayName"
+                :photo="profilePhoto"
+                account-label="Student Account"
+              />
 
           </div>
 
@@ -865,7 +870,7 @@
               </ul>
 
               <div v-else class="empty">
-                {{ holidaysLoading ? 'Loading upcoming holidays…' : 'No upcoming holidays.' }}
+                {{ holidaysLoading ? 'Loading upcoming holidays…' : 'No holidays in the next month' }}
               </div>
             </div>
 
@@ -882,7 +887,7 @@ import { getContext, isInstructorUser, isStaffUser, isStudentUser } from '@/lib/
 import { apiGet, apiPost } from '@/lib/api'
 import Sparkline from '@/components/Sparkline.vue'
 import PortalMenuButton from '@/components/PortalMenuButton.vue'
-import LanguageTranslator from '@/components/LanguageTranslator.vue'
+import PortalAvatarMenu from '@/components/PortalAvatarMenu.vue'
 
 export default {
   name: 'StudentDashboard',
@@ -890,7 +895,7 @@ export default {
   components: {
     Sparkline,
     PortalMenuButton,
-    LanguageTranslator,
+    PortalAvatarMenu,
   },
 
   data() {
@@ -948,7 +953,6 @@ export default {
       profilePhotoBroken: false,
 
       notificationsOpen: false,
-      languageMenuOpen: false,
 
       notifications: [],
 
@@ -1197,6 +1201,27 @@ export default {
       )
     },
 
+    todayLabel() {
+      try {
+        return new Date().toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+        })
+      } catch (e) {
+        return ''
+      }
+    },
+
+    todayClassLabel() {
+      const rows = this.studentToday || []
+      if (rows.length) {
+        const first = rows[0] || {}
+        return first.course || first.student_group || first.program || (rows.length + ' class' + (rows.length === 1 ? '' : 'es') + ' today')
+      }
+      return this.studentProfile && (this.studentProfile.student_group || this.studentProfile.program || this.studentProfile.batch || '')
+    },
+
     greeting() {
       const hour = new Date().getHours()
 
@@ -1290,23 +1315,12 @@ async loadNotifications() {
   }
 },
 
-onLanguageMenuChange(open) {
-  this.languageMenuOpen = open
-  if (open) {
-    this.closeNotifications()
-  }
-},
-
 toggleNotifications() {
   if (this.notificationsOpen) {
     this.closeNotifications()
     return
   }
 
-  if (this.$refs.languageTranslator && this.$refs.languageTranslator.close) {
-    this.$refs.languageTranslator.close()
-  }
-  this.languageMenuOpen = false
   this.notificationsOpen = true
   this.loadNotifications()
   this.$nextTick(function() {
@@ -1469,6 +1483,10 @@ reportDashboardHeight() {
         const startOfToday = new Date()
         startOfToday.setHours(0, 0, 0, 0)
 
+        const oneMonthAhead = new Date(startOfToday)
+        oneMonthAhead.setMonth(oneMonthAhead.getMonth() + 1)
+        oneMonthAhead.setHours(23, 59, 59, 999)
+
         const seen = new Set()
 
         this.upcomingHolidays = rows
@@ -1486,7 +1504,8 @@ reportDashboardHeight() {
 
             if (
               Number.isNaN(parsed.getTime()) ||
-              parsed.getTime() < startOfToday.getTime()
+              parsed.getTime() < startOfToday.getTime() ||
+              parsed.getTime() > oneMonthAhead.getTime()
             ) {
               return false
             }
@@ -1501,7 +1520,6 @@ reportDashboardHeight() {
             return true
           })
           .sort((a, b) => String(a.date).localeCompare(String(b.date)))
-          .slice(0, 8)
       } catch (requestError) {
         console.warn('Upcoming holidays error:', requestError)
         this.upcomingHolidays = []
@@ -1570,6 +1588,19 @@ reportDashboardHeight() {
           if (message.mode === 'student') {
 
             this.studentDashboard = message
+            var profile = (message && message.profile) || {}
+            var name = profile.student_name || this.context?.full_name || 'Student'
+            var photo = profile.image || profile.student_image || ''
+            window.dispatchEvent(
+              new CustomEvent('student-display-name', {
+                detail: { name: name, photo: photo },
+              })
+            )
+            window.dispatchEvent(
+              new CustomEvent('student-profile-updated', {
+                detail: { name: name, photo: photo },
+              })
+            )
 
           }
 
@@ -2073,7 +2104,7 @@ reportDashboardHeight() {
   padding: 20px 24px;
   margin-bottom: 24px;
 
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   border-radius: 12px;
   color: #ffffff;
   box-sizing: border-box;
@@ -2140,53 +2171,6 @@ reportDashboardHeight() {
     0 0 0 3px
     rgba(34, 197, 94, 0.12);
 }
-
-.refresh-btn{
-  display: flex;
-  align-items: center;
-
-  gap: 7px;
-
-  padding: 9px 13px;
-
-  border: 1px solid
-    #dbe5ef;
-
-  border-radius: 9px;
-
-  color: var(--qb-text-soft, #334155);
-
-  background: var(--qb-surface-soft, #f8f5fa);
-
-  font-size: 10px;
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.refresh-btn:hover {
-  background: var(--qb-canvas, #f8fafc);
-  border-color: var(--qb-border-strong, #cbd5e1);
-}
-
-.refresh-btn:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-
-.refresh-btn span{
-  font-size: 14px;
-}
-
-.refresh-btn .rotate {
-  animation:
-    spin 0.9s linear infinite;
-}
-
 /* =========================================================
    HERO
 ========================================================= */
@@ -4924,12 +4908,7 @@ padding: 24px 32px;
   .live-indicator {
     flex: 1;
   }
-
-  .refresh-btn {
-    flex: 0 0 auto;
-  }
-
-  .hero {
+.hero {
     min-height: auto;
 
     padding: 23px 20px;
@@ -5099,15 +5078,22 @@ padding: 24px 32px;
   border: 1px solid
     var(--qb-border, #e2e8f0);
 
-  border-radius: 18px;
+  border-radius: 16px;
 
-  color: #ffffff;
+  color: #111111;
 
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: var(--qb-surface, #ffffff);
 
   box-shadow:
-    0 8px 24px
-    rgba(69, 61, 137, 0.05);
+    0 5px 18px
+    rgba(69, 61, 137, 0.035);
+}
+
+html[data-theme="dark"] .student-hero {
+  border-color: var(--qb-border, #2d2938);
+  color: #ffffff;
+  background: var(--qb-surface, #17151f);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
 }
 
 .student-hero-main {
@@ -5116,6 +5102,10 @@ padding: 24px 32px;
   flex-wrap: wrap;
   gap: 18px;
   min-width: 0;
+}
+.student-hero-main > :deep(.portal-menu-button) {
+  flex: 0 0 auto;
+  align-self: flex-start;
 }
 
 .student-hero-text {
@@ -5140,16 +5130,26 @@ padding: 24px 32px;
   min-width: 42px;
   min-height: 42px;
   flex: 0 0 42px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--qb-surface, #ffffff);
   box-shadow: none;
-  color: #ffffff;
+  color: #111111;
   font-size: 20px;
 }
 
 .student-header-actions :deep(.portal-menu-button:hover) {
-  background: rgba(255, 255, 255, 0.24);
+  background: #f3f4f6;
+}
+
+html[data-theme="dark"] .student-header-actions :deep(.portal-menu-button) {
+  border-color: #333333;
+  background: #181818;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .student-header-actions :deep(.portal-menu-button:hover) {
+  background: #242424;
 }
 
 
@@ -5158,16 +5158,32 @@ padding: 24px 32px;
   min-width: 0;
 }
 
+.student-language-translator :deep(.language-translator-button) {
+  border-color: var(--qb-border, #e2e8f0);
+  color: #111111;
+  background: var(--qb-surface, #ffffff);
+}
+
+html[data-theme="dark"] .student-language-translator :deep(.language-translator-button) {
+  border-color: #333333;
+  color: #ffffff;
+  background: #181818;
+}
+
 .student-hero-text h2 {
   margin: 0;
 
-  color: #ffffff;
+  color: #111111;
 
   font-size: 20px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+html[data-theme="dark"] .student-hero-text h2 {
+  color: #ffffff;
 }
 
 /* =========================================================
@@ -5197,11 +5213,11 @@ padding: 24px 32px;
 
   padding: 0;
 
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 12px;
 
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: var(--qb-surface, #ffffff);
+  color: #111111;
 
   cursor: pointer;
 
@@ -5209,7 +5225,17 @@ padding: 24px 32px;
 }
 
 .bell-button:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: #f3f4f6;
+}
+
+html[data-theme="dark"] .bell-button {
+  border-color: #333333;
+  background: #181818;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .bell-button:hover {
+  background: #242424;
 }
 
 .bell-button svg {
@@ -5218,8 +5244,12 @@ padding: 24px 32px;
 
   fill: none;
 
-  stroke: #ffffff;
+  stroke: #111111;
   stroke-width: 1.8;
+}
+
+html[data-theme="dark"] .bell-button svg {
+  stroke: #ffffff;
 }
 
 .bell-badge {
@@ -5235,11 +5265,11 @@ padding: 24px 32px;
   align-items: center;
   justify-content: center;
 
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border: 1.5px solid #ffffff;
   border-radius: 999px;
 
-  background: var(--qb-surface, #ffffff);
-  color: var(--qb-magenta-light, #C8499A);
+  background: #111111;
+  color: #ffffff;
 
   font-size: 10px;
   font-weight: 800;

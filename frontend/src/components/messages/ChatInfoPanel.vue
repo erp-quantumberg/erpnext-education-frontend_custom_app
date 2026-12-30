@@ -59,7 +59,7 @@
         <div class="info-tab-content">
           <div v-if="activeTab === 'media'" class="info-tab-panel">
             <div v-if="shownMedia.length === 0" class="info-empty">
-              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="6" fill="var(--qb-illustration-panel)"/><circle cx="17" cy="20" r="3.5" fill="#7c6ee6"/><path d="M10 33l9-9 6 6 5-5 8 8" fill="none" stroke="#453d89" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="6" fill="var(--qb-illustration-panel)"/><circle cx="17" cy="20" r="3.5" fill="#c8499a"/><path d="M10 33l9-9 6 6 5-5 8 8" fill="none" stroke="#453d89" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>No media yet</span>
             </div>
             <div v-else class="media-grid">
@@ -74,7 +74,7 @@
           </div>
           <div v-if="activeTab === 'files'" class="info-tab-panel">
             <div v-if="shownDocuments.length === 0" class="info-empty">
-              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M13 6h15l8 8v28H13z" fill="var(--qb-illustration-panel)" stroke="var(--qb-border-accent, #d8cef4)" stroke-width="2"/><path d="M28 6v9h8M18 26h13M18 32h10" fill="none" stroke="#453d89" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M13 6h15l8 8v28H13z" fill="var(--qb-illustration-panel)" stroke="var(--qb-border-accent, #f0dce8)" stroke-width="2"/><path d="M28 6v9h8M18 26h13M18 32h10" fill="none" stroke="#453d89" stroke-width="2.2" stroke-linecap="round"/></svg>
               <span>No files yet</span>
             </div>
             <div v-else>
@@ -565,7 +565,7 @@ export default {
   flex-direction: column;
   border-left: 1px solid var(--qb-border, #ece8f7);
   background: var(--qb-surface, #ffffff);
-  box-shadow: -10px 0 30px rgba(69, 61, 137, 0.12);
+  box-shadow: -10px 0 30px rgba(200, 73, 154, 0.12);
   overflow: hidden;
 }
 .info-handle {
@@ -600,7 +600,7 @@ export default {
   align-items: center;
   gap: 4px;
   padding: 22px 44px 16px 16px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .info-avatar {
@@ -685,12 +685,12 @@ export default {
   padding: 8px;
   box-sizing: border-box;
   border-radius: 50%;
-  background: var(--qb-surface-soft, #f1ecff);
+  background: var(--qb-surface-soft, #fdf2f8);
 }
 .info-quick:hover,
 .info-quick:focus-visible {
   background: var(--qb-surface-soft, #f8f6ff);
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 1px;
 }
 .info-send-rule-row {
@@ -706,7 +706,7 @@ export default {
   border: 1px solid #eee9f8;
   border-radius: 14px;
   background: var(--qb-surface-soft, #fcfbff);
-  box-shadow: 0 5px 14px rgba(69, 61, 137, 0.06);
+  box-shadow: 0 5px 14px rgba(200, 73, 154, 0.06);
   color: var(--qb-primary-text, #453d89);
   font-family: inherit;
   text-align: left;
@@ -730,7 +730,7 @@ export default {
 }
 .info-send-rule-arrow {
   flex: 0 0 auto;
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-brand-violet, #c8499a);
   font-size: 18px;
 }
 .info-description {
@@ -769,7 +769,7 @@ export default {
   margin-left: 4px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--qb-surface-soft, #f1ecff);
+  background: var(--qb-surface-soft, #fdf2f8);
   color: var(--qb-primary-text, #453d89);
   font-size: 9px;
 }
@@ -786,7 +786,7 @@ export default {
 .download-btn:focus-visible,
 .shared-url:focus-visible,
 .info-danger-row:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 .info-scroll {
@@ -854,7 +854,7 @@ export default {
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
 }
 .shared-item {
   display: flex;
@@ -883,7 +883,7 @@ export default {
   background: var(--qb-primary, #453d89);
 }
 .info-tile-link {
-  background: #7c6ee6;
+  background: #c8499a;
 }
 .shared-detail {
   flex: 1 1 auto;
@@ -913,7 +913,7 @@ export default {
   display: inline-flex;
   align-items: center;
   padding: 5px 10px;
-  border: 1px solid var(--qb-border-accent, #d8cef4);
+  border: 1px solid var(--qb-border-accent, #f0dce8);
   border-radius: 999px;
   background: var(--qb-surface, #ffffff);
   color: var(--qb-primary-text, #453d89);
@@ -1025,4 +1025,46 @@ export default {
     transition: none;
   }
 }
+
+html[data-theme="dark"] .meeting-card,
+html[data-theme="dark"] .meeting-start-box,
+html[data-theme="dark"] .meeting-policy-box,
+html[data-theme="dark"] .info-shell,
+html[data-theme="dark"] .info-panel,
+html[data-theme="dark"] .members-panel,
+html[data-theme="dark"] .panel-card,
+html[data-theme="dark"] .group-admin-card {
+  background: var(--qb-surface, #17151f) !important;
+  border-color: var(--qb-border, #2d2938) !important;
+  color: var(--qb-text, #f8f6fc) !important;
+}
+html[data-theme="dark"] .meeting-title,
+html[data-theme="dark"] .meeting-card-title,
+html[data-theme="dark"] .meeting-meta,
+html[data-theme="dark"] .meeting-organiser,
+html[data-theme="dark"] .meeting-note,
+html[data-theme="dark"] .meeting-section-head,
+html[data-theme="dark"] .meeting-empty,
+html[data-theme="dark"] .member-name,
+html[data-theme="dark"] .member-role,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .panel-title,
+html[data-theme="dark"] .info-name,
+html[data-theme="dark"] .info-sub {
+  color: var(--qb-text, #f8f6fc) !important;
+}
+html[data-theme="dark"] .meeting-open-btn,
+html[data-theme="dark"] .meeting-action-btn,
+html[data-theme="dark"] .meeting-schedule-btn,
+html[data-theme="dark"] .meeting-policy-btn {
+  background: #2a2230 !important;
+  color: #f2c6df !important;
+  border-color: #5a3a52 !important;
+}
+html[data-theme="dark"] .meeting-status {
+  background: rgba(200,73,154,0.16) !important;
+  color: #f2c6df !important;
+  border-color: rgba(200,73,154,0.28) !important;
+}
+
 </style>

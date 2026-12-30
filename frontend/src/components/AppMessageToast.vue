@@ -176,7 +176,7 @@ export default {
   max-width: calc(100vw - 28px);
   box-sizing: border-box;
   border-radius: 14px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   color: #ffffff;
   box-shadow: 0 14px 36px rgba(69, 61, 137, 0.35);
   overflow: hidden;

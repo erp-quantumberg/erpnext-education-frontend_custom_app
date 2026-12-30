@@ -63,7 +63,7 @@
           <span class="meeting-card-actions">
             <button type="button" class="meeting-action-btn meeting-action-join" v-if="meeting.can_join" v-bind:disabled="busy" v-on:click="$emit('join', meeting)">Join</button>
             <button type="button" class="meeting-action-btn" v-if="meeting.can_end" v-bind:disabled="busy" v-on:click="$emit('end', meeting)">End</button>
-            <button type="button" class="meeting-action-btn meeting-action-cancel" v-if="meeting.can_cancel && !meeting.can_end" v-bind:disabled="busy" v-on:click="$emit('cancel', meeting)">Cancel</button>
+            <button type="button" class="meeting-action-btn meeting-action-cancel" v-if="meeting.can_cancel && !meeting.can_end" v-bind:disabled="busy" v-on:click="cancelMeeting($event, meeting)">Cancel</button>
           </span>
         </div>
       </div>
@@ -258,6 +258,16 @@ export default {
       }
       this.$emit('start', type)
     },
+    cancelMeeting(event, meeting) {
+      if (event) {
+        if (event.preventDefault) event.preventDefault()
+        if (event.stopPropagation) event.stopPropagation()
+      }
+      if (this.busy || !meeting || meeting.can_cancel !== true) {
+        return
+      }
+      this.$emit('cancel', meeting)
+    },
     setPolicy(value) {
       if (this.busy || !this.canChangePolicy || (value !== 'group_admins' && value !== 'all_members')) {
         return
@@ -289,7 +299,7 @@ export default {
   padding: calc(10px + env(safe-area-inset-top)) 12px 10px 12px;
   box-sizing: border-box;
   border-bottom: 1px solid #f1edf9;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .meeting-back {
@@ -359,12 +369,12 @@ html[data-theme="dark"] .meeting-policy-box {
 .meeting-start-btn,
 .meeting-schedule-btn {
   border-color: transparent;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .meeting-policy-btn-active {
   border-color: transparent;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .meeting-start-btn:disabled,
@@ -392,7 +402,7 @@ html[data-theme="dark"] .meeting-policy-box {
   min-width: 18px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--qb-surface-soft, #f1ecff);
+  background: var(--qb-surface-soft, #fdf2f8);
   color: var(--qb-primary-text, #453d89);
   font-size: 9px;
   letter-spacing: 0;
@@ -411,7 +421,7 @@ html[data-theme="dark"] .meeting-policy-box {
   padding: 10px;
   border-radius: 14px;
   background: var(--qb-surface, #ffffff);
-  box-shadow: 0 4px 14px rgba(69, 61, 137, 0.08);
+  box-shadow: 0 4px 14px rgba(200, 73, 154, 0.08);
 }
 .meeting-icon {
   width: 34px;
@@ -421,8 +431,8 @@ html[data-theme="dark"] .meeting-policy-box {
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: var(--qb-surface-soft, #f1ecff);
-  color: #6b5bd6;
+  background: var(--qb-surface-soft, #fdf2f8);
+  color: #c8499a;
 }
 .meeting-icon-audio {
   background: #e5f7f6;
@@ -457,8 +467,8 @@ html[data-theme="dark"] .meeting-icon-audio {
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--qb-surface-soft, #f1ecff);
-  color: #6b5bd6;
+  background: var(--qb-surface-soft, #fdf2f8);
+  color: #c8499a;
   font-size: 9px;
   font-weight: 800;
 }
@@ -489,7 +499,7 @@ html[data-theme="dark"] .meeting-status-ended {
   word-break: break-word;
 }
 .meeting-note {
-  color: #6b5bd6;
+  color: #c8499a;
 }
 .meeting-card-actions {
   flex: 0 0 auto;
@@ -514,7 +524,7 @@ html[data-theme="dark"] .meeting-status-ended {
 }
 .meeting-action-join {
   border-color: transparent;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .meeting-action-cancel {
@@ -525,7 +535,7 @@ html[data-theme="dark"] .meeting-status-ended {
 .meeting-schedule-btn:focus-visible,
 .meeting-policy-btn:focus-visible,
 .meeting-action-btn:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 @media (max-width: 375px) {
@@ -541,4 +551,46 @@ html[data-theme="dark"] .meeting-status-ended {
     justify-content: flex-start;
   }
 }
+
+html[data-theme="dark"] .meeting-card,
+html[data-theme="dark"] .meeting-start-box,
+html[data-theme="dark"] .meeting-policy-box,
+html[data-theme="dark"] .info-shell,
+html[data-theme="dark"] .info-panel,
+html[data-theme="dark"] .members-panel,
+html[data-theme="dark"] .panel-card,
+html[data-theme="dark"] .group-admin-card {
+  background: var(--qb-surface, #17151f) !important;
+  border-color: var(--qb-border, #2d2938) !important;
+  color: var(--qb-text, #f8f6fc) !important;
+}
+html[data-theme="dark"] .meeting-title,
+html[data-theme="dark"] .meeting-card-title,
+html[data-theme="dark"] .meeting-meta,
+html[data-theme="dark"] .meeting-organiser,
+html[data-theme="dark"] .meeting-note,
+html[data-theme="dark"] .meeting-section-head,
+html[data-theme="dark"] .meeting-empty,
+html[data-theme="dark"] .member-name,
+html[data-theme="dark"] .member-role,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .panel-title,
+html[data-theme="dark"] .info-name,
+html[data-theme="dark"] .info-sub {
+  color: var(--qb-text, #f8f6fc) !important;
+}
+html[data-theme="dark"] .meeting-open-btn,
+html[data-theme="dark"] .meeting-action-btn,
+html[data-theme="dark"] .meeting-schedule-btn,
+html[data-theme="dark"] .meeting-policy-btn {
+  background: #2a2230 !important;
+  color: #f2c6df !important;
+  border-color: #5a3a52 !important;
+}
+html[data-theme="dark"] .meeting-status {
+  background: rgba(200,73,154,0.16) !important;
+  color: #f2c6df !important;
+  border-color: rgba(200,73,154,0.28) !important;
+}
+
 </style>

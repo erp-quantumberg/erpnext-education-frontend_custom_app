@@ -2,6 +2,38 @@
 	display: none !important;
 }
 
+/* Messages desk page: nothing above the message panel - no topbar, no "Messages" title row. */
+.page-container[data-page-route="messages"] .backend-dashboard-topbar,
+[data-page-route="messages"] .backend-dashboard-topbar,
+[data-page-name="messages"] .backend-dashboard-topbar,
+#page-messages .backend-dashboard-topbar,
+body[data-page-route="messages"] .backend-dashboard-topbar,
+body[data-route="messages"] .backend-dashboard-topbar,
+body[data-route^="messages/"] .backend-dashboard-topbar,
+body[data-route*="/messages"] .backend-dashboard-topbar,
+.backend-dashboard-topbar.is-on-messages {
+	display: none !important;
+	visibility: hidden !important;
+	height: 0 !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: 0 !important;
+}
+
+#page-messages .page-head,
+.page-container[data-page-route="messages"] .page-head,
+body[data-route="messages"] .page-head,
+body[data-route^="messages/"] .page-head,
+body[data-route*="/messages"] .page-head {
+	display: none !important;
+}
+
+#page-messages .page-body,
+.page-container[data-page-route="messages"] .page-body {
+	padding-top: 0 !important;
+}
+
 .backend-dashboard-main {
 	margin: 0 !important;
 	padding: 0 !important;

@@ -173,7 +173,7 @@ export default {
   width: 54px;
   height: 54px;
   border-radius: 16px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   font-size: 24px;
   font-weight: 800;
 }
@@ -254,7 +254,7 @@ export default {
   height: 46px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   color: #fff;
   font-size: 14px;
   font-weight: 700;

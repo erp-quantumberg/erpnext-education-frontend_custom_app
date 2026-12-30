@@ -2366,7 +2366,7 @@ reportDashboardHeight() {
   padding: 20px 24px;
   margin-bottom: 24px;
 
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   border-radius: 12px;
   color: #ffffff;
   box-sizing: border-box;
@@ -2433,53 +2433,6 @@ reportDashboardHeight() {
     0 0 0 3px
     rgba(34, 197, 94, 0.12);
 }
-
-.refresh-btn{
-  display: flex;
-  align-items: center;
-
-  gap: 7px;
-
-  padding: 9px 13px;
-
-  border: 1px solid
-    #dbe5ef;
-
-  border-radius: 9px;
-
-  color: var(--qb-text-soft, #334155);
-
-  background: var(--qb-surface-soft, #f8f5fa);
-
-  font-size: 10px;
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.refresh-btn:hover {
-  background: var(--qb-canvas, #f8fafc);
-  border-color: var(--qb-border-strong, #cbd5e1);
-}
-
-.refresh-btn:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-
-.refresh-btn span{
-  font-size: 14px;
-}
-
-.refresh-btn .rotate {
-  animation:
-    spin 0.9s linear infinite;
-}
-
 /* =========================================================
    GREETING + FILTERS
 ========================================================= */
@@ -5874,12 +5827,7 @@ reportDashboardHeight() {
   .live-indicator {
     flex: 1;
   }
-
-  .refresh-btn {
-    flex: 0 0 auto;
-  }
-
-  .hero {
+.hero {
     min-height: auto;
     gap: 12px;
     padding: 18px 16px;

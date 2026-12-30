@@ -102,7 +102,7 @@ export default {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .panel-title {
@@ -140,7 +140,7 @@ export default {
 }
 .emoji-tab-active {
   color: #ffffff;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
 }
 .emoji-grid,
 .sticker-grid {

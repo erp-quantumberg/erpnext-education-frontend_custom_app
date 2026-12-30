@@ -128,7 +128,7 @@ export default {
   border: 1px solid var(--qb-border, #e7dff8);
   border-radius: 16px;
   background: var(--qb-surface, #ffffff);
-  box-shadow: 0 18px 48px rgba(69, 61, 137, 0.24);
+  box-shadow: 0 18px 48px rgba(200, 73, 154, 0.24);
 }
 .confirm-title {
   margin: 0 0 8px 0;
@@ -166,7 +166,7 @@ export default {
   font-size: 12px;
 }
 .confirm-input:focus {
-  border-color: #7c6ee6;
+  border-color: #c8499a;
 }
 .confirm-actions {
   display: flex;
@@ -193,7 +193,7 @@ export default {
 }
 .confirm-submit {
   border: 1px solid transparent;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .confirm-submit-danger {
@@ -206,7 +206,7 @@ export default {
 .confirm-cancel:focus-visible,
 .confirm-submit:focus-visible,
 .confirm-input:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 @media (max-width: 375px) {

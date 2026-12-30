@@ -63,7 +63,7 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-brand-violet, #c8499a);
   background: var(--qb-surface-muted, #f1f3f9);
 }
 .preview-info {

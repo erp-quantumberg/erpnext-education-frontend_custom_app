@@ -5,13 +5,13 @@
     />
     <aside class="desktop-sidebar">
       <div class="sidebar-inner">
-        <div class="brand">
-          <div class="brand-mark">E</div>
+        <router-link to="/" class="brand brand-link" aria-label="Go to dashboard">
+          <div class="brand-mark">Q</div>
           <div class="brand-text">
-            <strong>Education</strong>
-            <span>Management System</span>
+            <strong>Qdynamics</strong>
+            <span>Student &amp; Parent Portal</span>
           </div>
-        </div>
+        </router-link>
 
         <nav class="navigation">
           <template v-for="(section, index) in navSections" :key="'d-' + section.label">
@@ -59,89 +59,8 @@
           </span>
         </button>
 
-       
       </div>
     </aside>
-
-
-    <div v-if="mobileMenuOpen" class="mobile-navigation-layer">
-      <button
-        type="button"
-        class="mobile-backdrop"
-        aria-label="Close navigation"
-        @click.stop="closeMobileMenu"
-      ></button>
-
-      <aside class="mobile-drawer" aria-label="Mobile navigation" @click.stop>
-        <div class="drawer-header">
-          <div class="mobile-brand">
-            <div class="brand-mark">E</div>
-            <div class="brand-text">
-              <strong>Education</strong>
-              <span>Management System</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            class="drawer-close"
-            aria-label="Close navigation"
-            @click="closeMobileMenu"
-          >
-            ×
-          </button>
-        </div>
-
-        <nav class="navigation">
-          <template v-for="(section, index) in navSections" :key="'m-' + section.label">
-            <p class="navigation-label" :class="{ 'education-label': index > 0 }">
-              {{ section.label }}
-            </p>
-
-            <router-link
-              v-for="item in section.items"
-              :key="'m-' + item.to"
-              :to="item.to"
-              exact-active-class="navigation-active"
-              active-class="navigation-active"
-              class="navigation-item"
-              @click="closeMobileMenu"
-            >
-              <span class="nav-icon">{{ item.icon }}</span>
-              <span>{{ item.text }}</span>
-              <span
-                v-if="item.to === '/student-notifications' && unreadNotifications"
-                class="nav-badge"
-              >
-                {{ unreadNotifications > 99 ? '99+' : unreadNotifications }}
-              </span>
-              <span
-                v-if="item.to === '/messages' && unreadMessages"
-                class="nav-badge"
-              >
-                {{ unreadMessages > 99 ? '99+' : unreadMessages }}
-              </span>
-            </router-link>
-          </template>
-        </nav>
-
-        <PortalThemeToggle class="drawer-theme-toggle" />
-
-        <button
-          type="button"
-          class="sidebar-logout"
-          :disabled="loggingOut"
-          @click="logout"
-        >
-          <span class="logout-icon">
-            {{ loggingOut ? '…' : '↪' }}
-          </span>
-          <span>
-            {{ loggingOut ? 'Logging out…' : 'Logout' }}
-          </span>
-        </button>
-      </aside>
-    </div>
   </div>
 </template>
 
@@ -170,9 +89,9 @@ var STUDENT_NAV = [
       { to: '/grades', icon: '★', text: 'Grades' },
       { to: '/fees', icon: '₹', text: 'Fees' },
       { to: '/attendance', icon: '✓', text: 'Attendance' },
-      { to: '/student-notifications', icon: '◉', text: 'Notifications' },
       { to: '/messages', icon: '✉', text: 'Messages' },
       { to: '/doubts', icon: '?', text: 'Ask a Doubt' },
+      { to: '/student-notifications', icon: '◉', text: 'Notifications' },
     ],
   },
 ]
@@ -198,7 +117,6 @@ export default {
 
   data() {
     return {
-      mobileMenuOpen: false,
       loggingOut: false,
       unreadNotifications: 0,
       mode: '',
@@ -280,29 +198,10 @@ export default {
       })
     },
 
-    openMobileMenu() {
-      this.mobileMenuOpen = true
-      document.body.classList.add('sidebar-mobile-open')
-    },
-
-    closeMobileMenu() {
-      this.mobileMenuOpen = false
-      document.body.classList.remove('sidebar-mobile-open')
-    },
-
-    toggleMobileMenu() {
-      if (this.mobileMenuOpen) {
-        this.closeMobileMenu()
-      } else {
-        this.openMobileMenu()
-      }
-    },
-
     logout() {
       if (this.loggingOut) return
 
       this.loggingOut = true
-      this.closeMobileMenu()
 
       return fetch('/api/method/logout', {
         method: 'POST',
@@ -345,10 +244,20 @@ export default {
   overflow: hidden;
   box-sizing: border-box;
   color: #ffffff;
-  background: var(--theme-sidebar-bg,linear-gradient(105deg, #453D89, #C8499A));
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 10px 0 35px rgba(34, 30, 69, 0.25);
+  background: var(--theme-sidebar-bg, linear-gradient(105deg, #453D89, #C8499A));
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 10px 0 40px rgba(34, 30, 69, 0.28);
 }
+.desktop-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255,255,255,0.18), transparent 34%),
+    radial-gradient(circle at 85% 100%, rgba(255,255,255,0.10), transparent 30%);
+  pointer-events: none;
+}
+.desktop-sidebar > .sidebar-inner { position: relative; z-index: 1; }
 
 .sidebar-inner {
   width: 100%;
@@ -403,20 +312,36 @@ export default {
 .brand {
   padding: 0 9px 30px;
 }
+.brand-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 14px;
+}
+.brand-link:hover .brand-mark {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+.brand-link:hover .brand-text strong {
+  opacity: 0.96;
+}
+.brand-mark { transition: transform 0.18s ease, box-shadow 0.18s ease; }
 
 .brand-mark{
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: 14px;
   color: #fff;
   font-size: 18px;
   font-weight: 800;
-  background: var(--theme-gradient, linear-gradient(105deg, #453D89, #C8499A));
-  box-shadow: 0 9px 28px rgba(200, 73, 154, 0.35);
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
 }
 
 .brand-text {
@@ -426,16 +351,19 @@ export default {
 .brand-text strong{
   display: block;
   color: #f8fafc;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
 .brand-text span{
   display: block;
   margin-top: 3px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.72);
   font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -489,27 +417,32 @@ export default {
   text-align: center;
 }
 
+.navigation-item { position: relative; }
+
 .navigation-item:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.10);
+  transform: translateX(2px);
 }
 
 .navigation-active {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 18px rgba(0,0,0,0.10);
   font-weight: 600;
 }
 
 .navigation-active::before {
   content: '';
   position: absolute;
-  left: -17px;
-  width: 3px;
-  height: 20px;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 22px;
   border-radius: 0 4px 4px 0;
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
 }
 
 .nav-icon{
@@ -613,78 +546,6 @@ export default {
 }
 
 
-.mobile-navigation-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 20000;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: auto;
-}
-
-.mobile-backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  background: rgba(15, 23, 42, 0.48);
-  backdrop-filter: blur(2px);
-  cursor: pointer;
-  z-index: 1;
-}
-
-.mobile-drawer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: min(290px, 86vw);
-  height: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  padding: 22px 17px;
-  color: #fff;
-  background: var(--theme-sidebar-bg, linear-gradient(105deg, #453D89, #C8499A));
-  box-shadow: 12px 0 40px rgba(34, 30, 69, 0.4);
-  z-index: 2;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.drawer-header {
-  padding: 0 4px 25px;
-}
-
-.drawer-header .brand-mark{
-  width: 38px;
-  height: 38px;
-  flex-basis: 38px;
-  font-size: 16px;
-}
-
-.drawer-close{
-  width: 34px;
-  height: 34px;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 9px;
-  color: #fff;
-  background: rgba(148, 163, 184, 0.08);
-  cursor: pointer;
-  font-size: 22px;
-  line-height: 1;
-}
-
-.mobile-drawer .sidebar-bottom {
-  margin-top: auto;
-}
-
 @media (max-width: 1023px){
   .desktop-sidebar {
     display: none;
@@ -693,25 +554,5 @@ export default {
   .sidebar-theme-toggle {
     display: none;
   }
-
-  .mobile-drawer .navigation-active::before {
-    left: -17px;
-  }
-}
-
-@media (max-width: 480px) {
-  .mobile-drawer {
-    width: min(290px, 88vw);
-  }
-}
-
-@media (min-width: 1024px) {
-  .mobile-navigation-layer {
-    display: none;
-  }
-}
-
-:global(body.sidebar-mobile-open) {
-  overflow: hidden;
 }
 </style>

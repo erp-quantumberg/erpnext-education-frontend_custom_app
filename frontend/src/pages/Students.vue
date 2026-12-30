@@ -109,35 +109,6 @@
 
               </button>
 
-              <button
-
-                class="refresh-btn"
-
-                :disabled="loading"
-
-                @click="loadStudents"
-
-              >
-
-                <span
-
-                  class="refresh-icon"
-
-                  :class="{ spinning: loading }"
-
-                >
-
-                  ↻
-
-                </span>
-
-                <span>
-
-                  {{ loading ? 'Refreshing...' : 'Refresh' }}
-
-                </span>
-
-              </button>
 
             </div>
 
@@ -1334,7 +1305,7 @@
 
             <span>
 
-              Education Management System
+              Qdynamics — Student &amp; Parent Portal
 
             </span>
 
@@ -4170,100 +4141,6 @@ export default {
 
 }
 
-.refresh-btn{
-
-  display: inline-flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  gap: 8px;
-
-  min-width: 112px;
-
-  height: 42px;
-
-  padding:
-
-    0 16px;
-
-  border: 0;
-
-  border-radius: 10px;
-
-  color: #fff;
-
-  background:
-
-    linear-gradient(
-
-      135deg,
-
-      #C8499A,
-
-      #453D89
-
-    );
-
-  box-shadow:
-
-    0 9px 22px
-
-    rgba(69, 61, 137, 0.2);
-
-  font-size: 12px;
-
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition:
-
-    transform 0.2s ease,
-
-    box-shadow 0.2s ease;
-
-}
-
-.refresh-btn:hover:not(:disabled) {
-
-  transform:
-
-    translateY(-2px);
-
-  box-shadow:
-
-    0 13px 27px
-
-    rgba(69, 61, 137, 0.27);
-
-}
-
-.refresh-btn:disabled {
-
-  opacity: 0.65;
-
-  cursor: not-allowed;
-
-}
-
-.refresh-icon{
-
-  display: inline-block;
-
-  font-size: 17px;
-
-}
-
-.refresh-icon.spinning {
-
-  animation:
-
-    spin 0.8s linear infinite;
-
-}
-
 /* =========================================================
 
    ERROR
@@ -6362,15 +6239,8 @@ tbody tr:last-child td {
 
   .page-header p {
     font-size: 11px;
-  }  .refresh-btn {
-
-    width: 100%;
-
-    height: 42px;
-
   }
-
-  .summary-card {
+.summary-card {
 
     min-height: 96px;
 
@@ -6695,11 +6565,8 @@ tbody tr:last-child td {
     width: 100%;
   }
 
-  .header-actions .desk-btn,
-  .header-actions .refresh-btn {
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
+  .header-actions .desk-btn {
+    width: 100%;
   }
 }
 

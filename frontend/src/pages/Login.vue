@@ -67,8 +67,8 @@
             </div>
 
             <div>
-              <h1>Education</h1>
-              <p>Management System</p>
+              <h1>Qdynamics</h1>
+              <p>Student &amp; Parent Portal</p>
             </div>
           </div>
 
@@ -78,7 +78,7 @@
             <h2>Sign in</h2>
 
             <p>
-              Sign in to access your Education Management System.
+              Sign in to access your Qdynamics student &amp; parent portal.
             </p>
           </div>
 

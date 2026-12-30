@@ -24,7 +24,7 @@
 	'use strict';
 
 	var READY_EVENT = 'backend-dashboard-translator-ready';
-	var TOPBAR_SCRIPT = '/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=10';
+	var TOPBAR_SCRIPT = '/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=16';
 	var JQUERY_SCRIPT = '/assets/frappe/js/lib/jquery/jquery.min.js';
 	var TRANSLATOR_SCRIPT = '/assets/custom_login/js/desk_auto_translate.js';
 	var TRANSLATOR_CSS = '/assets/custom_login/css/desk_auto_translate.css';

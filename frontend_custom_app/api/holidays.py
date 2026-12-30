@@ -58,7 +58,31 @@ CENTRAL_2026 = [
     ("2026-12-25", "Christmas Day", "gazetted", "confirmed"),
 ]
 
-BUILTIN_LISTS = {"central-2026": CENTRAL_2026}
+# 2027 holidays (as configured for the institution calendar).
+HOLIDAYS_2027 = [
+    ("2027-01-15", "Makara Sankranti", "holiday", "confirmed"),
+    ("2027-01-26", "Republic Day", "holiday", "confirmed"),
+    ("2027-03-06", "Maha Shivaratri", "holiday", "confirmed"),
+    ("2027-03-10", "Ramzan", "holiday", "confirmed"),
+    ("2027-03-26", "Good Friday", "holiday", "confirmed"),
+    ("2027-04-07", "Ugadi", "holiday", "confirmed"),
+    ("2027-04-14", "Ambedkar Jayanti", "holiday", "confirmed"),
+    ("2027-05-01", "Labour Day", "holiday", "confirmed"),
+    ("2027-05-17", "Bakrid", "holiday", "confirmed"),
+    ("2027-06-16", "Muharram", "holiday", "confirmed"),
+    ("2027-08-15", "Independence Day", "holiday", "confirmed"),
+    ("2027-09-04", "Vinayaka Chaturthi", "holiday", "confirmed"),
+    ("2027-09-29", "Mahalaya Amavasya", "holiday", "confirmed"),
+    ("2027-10-02", "Gandhi Jayanti", "holiday", "confirmed"),
+    ("2027-10-15", "Valmiki Jayanti", "holiday", "confirmed"),
+    ("2027-10-28", "Naraka Chaturdashi", "holiday", "confirmed"),
+    ("2027-10-30", "Deepavali", "holiday", "confirmed"),
+    ("2027-11-01", "Kannada Rajyotsava", "holiday", "confirmed"),
+    ("2027-11-16", "Kanakadasa Jayanti", "holiday", "confirmed"),
+    ("2027-12-25", "Christmas", "holiday", "confirmed"),
+]
+
+BUILTIN_LISTS = {"central-2026": CENTRAL_2026, "2027": HOLIDAYS_2027}
 
 
 def _payload(payload):
@@ -132,9 +156,16 @@ def _frappe_holiday_list_for_year(holiday_list, year):
 
 
 def _builtin_holidays_for_year(year):
-    """Built-in Central Government reference holidays for the given year."""
+    """Built-in reference holidays for the given year (fallback)."""
 
-    rows = BUILTIN_LISTS.get("central-2026", [])
+    rows = []
+    source = ""
+    if year == 2026:
+        rows = BUILTIN_LISTS.get("central-2026", [])
+        source = "builtin_central_2026"
+    elif year == 2027:
+        rows = BUILTIN_LISTS.get("2027", [])
+        source = "builtin_2027"
 
     result = []
 
@@ -148,7 +179,7 @@ def _builtin_holidays_for_year(year):
                 "name": name,
                 "type": holiday_type,
                 "status": status,
-                "source": "builtin_central_2026",
+                "source": source,
             }
         )
 
@@ -177,21 +208,28 @@ def _resolve_holidays(year):
             "note": "Configured Frappe Holiday List for this institution.",
         }
 
-    # Fall back to the built-in Central Government reference dataset.
+    # Fall back to the built-in reference dataset.
     holidays = _builtin_holidays_for_year(year)
 
     meta = {
-        "source": "builtin_central_2026" if holidays else "none",
+        "source": (holidays[0]["source"] if holidays else "none"),
         "holiday_list": "",
         "company": company,
     }
 
     if holidays:
-        meta["note"] = (
-            "Central Government of India gazetted holidays for 2026 "
-            "(reference). Configure a Company Holiday List to use a "
-            "state-specific or institution-specific calendar."
-        )
+        if year == 2026:
+            meta["note"] = (
+                "Central Government of India gazetted holidays for 2026 "
+                "(reference). Configure a Company Holiday List to use a "
+                "state-specific or institution-specific calendar."
+            )
+        else:
+            meta["note"] = (
+                "Built-in holiday list for this year (reference). "
+                "Configure a Company Holiday List to use an "
+                "institution-specific calendar."
+            )
     else:
         meta["note"] = (
             "No configured Holiday List covers this year and no built-in "
@@ -203,12 +241,13 @@ def _resolve_holidays(year):
 
 
 @frappe.whitelist(methods=["GET", "POST"])
-def get_holidays(payload=None):
+def get_holidays(payload=None, year=None):
     """Holidays for the authenticated user's institution and a given year.
 
-    ``payload`` may contain ``year`` (defaults to the current year). Only the
-    applicable, configured list is returned - a client cannot request another
-    institution's list.
+    ``payload`` may contain ``year`` (defaults to the current year). A direct
+    ``year`` argument/query param is also accepted for backward compatibility.
+    Only the applicable, configured list is returned - a client cannot request
+    another institution's list.
     """
 
     data = _payload(payload)
@@ -216,7 +255,10 @@ def get_holidays(payload=None):
     if frappe.session.user == "Guest":
         frappe.throw("Not permitted", frappe.PermissionError)
 
-    year = data.get("year")
+    if year is None:
+        year = data.get("year")
+    if year is None:
+        year = frappe.form_dict.get("year")
 
     try:
         year = int(year) if year else getdate().year

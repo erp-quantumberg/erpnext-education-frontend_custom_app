@@ -43,24 +43,38 @@ export default {
 <style scoped>
 .portal-menu-button {
   display: none;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 0;
-  border-radius: 50%;
-  background: var(--qb-brand-gradient);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(34, 30, 69, 0.25);
+  border: 1px solid var(--qb-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--qb-surface, #ffffff);
+  color: #111111;
+  box-shadow: none;
   cursor: pointer;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   padding: 0;
   margin: 0;
+}
+
+.portal-menu-button:hover {
+  background: #f3f4f6;
+}
+
+html[data-theme="dark"] .portal-menu-button {
+  border-color: #333333;
+  background: #181818;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .portal-menu-button:hover {
+  background: #242424;
 }
 
 .portal-menu-icon {
@@ -74,10 +88,7 @@ export default {
     display: inline-flex;
   }
 
-  body.messages-chat-open .portal-menu-button {
-    display: none;
-  }
-
+  body.messages-chat-open .portal-menu-button,
   html[data-embedded-dashboard="1"] .portal-menu-button {
     display: none;
   }

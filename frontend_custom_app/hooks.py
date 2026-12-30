@@ -59,12 +59,12 @@ fixtures = [
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/frontend_custom_app/css/frontend_custom_app.css"
+app_include_css = "/assets/frontend_custom_app/css/desk_dashboard_topbar.css?v=16"
 app_include_js = [
     "/assets/frontend_custom_app/js/qagent_stability.js?v=1",
     "/assets/frontend_custom_app/js/messages_notifications.js?v=11",
     "/assets/frontend_custom_app/js/attendance_list_filters.js?v=1",
-    "/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=12",
+    "/assets/frontend_custom_app/js/desk_dashboard_topbar.js?v=16",
 ]
 
 # include js, css files in header of web template

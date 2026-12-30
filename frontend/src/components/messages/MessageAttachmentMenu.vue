@@ -76,8 +76,8 @@ export default {
   border-radius: 9px;
 }
 .icon-document {
-  color: #2563eb;
-  background: #eaf1ff;
+  color: #c8499a;
+  background: #fdf2f8;
 }
 .icon-photo {
   color: #c026d3;

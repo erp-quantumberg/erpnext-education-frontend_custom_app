@@ -51,6 +51,7 @@ MEETING_PROVIDERS = ["Jitsi", "External link"]
 MEETING_STATUSES = ["Scheduled", "Live", "Ended", "Cancelled"]
 EXTERNAL_MEETING_HOSTS = ["meet.google.com", "teams.microsoft.com", "teams.live.com"]
 JITSI_DOMAIN_DEFAULT = "meet.jit.si"
+JITSI_ALT_DOMAIN_DEFAULT = "meet.ffmuc.net"
 JITSI_TOKEN_LIFETIME_SECONDS = 3600
 MEETING_JOIN_LEAD_MINUTES = 10
 MEETING_REMINDER_MINUTES = 15
@@ -1518,7 +1519,7 @@ def _meeting_duration_label(started_at, ended_at):
     return str(minutes) + " min"
 
 
-def _meeting_summary(meeting):
+def _meeting_summary(meeting, user=None):
     if isinstance(meeting, dict):
         data = dict(meeting)
     else:
@@ -1550,16 +1551,30 @@ def _meeting_summary(meeting):
     name = data.get("name") or ""
     started = str(data.get("started_at") or "")
     ended = str(data.get("ended_at") or "")
+    provider = data.get("provider") or ("Jitsi" if name else "")
+    room_id = str(data.get("room_id") or "")
+    external_url = str(data.get("external_url") or "")
+    domain = _jitsi_domain(provider)
+    meeting_url = external_url if provider == "External link" else ("https://" + domain + "/" + room_id if room_id else "")
+    status = data.get("status") or ("Unavailable" if not name else "Scheduled")
+    group = data.get("group") or ""
+    can_cancel = False
+    if user and group and status in ("Scheduled", "Live"):
+        try:
+            member = is_group_member(user, group)
+            can_cancel = bool(member and (data.get("organiser") == user or _meeting_actor_is_admin(user, group)))
+        except Exception:
+            can_cancel = False
     return {
         "name": name,
-        "group": data.get("group") or "",
+        "group": group,
         "title": data.get("title") or ("Meeting unavailable" if not name else ""),
-        "status": data.get("status") or ("Unavailable" if not name else "Scheduled"),
+        "status": status,
         "status_note": data.get("status_note") or "",
         "meeting_type": data.get("meeting_type") or "Video",
-        "provider": data.get("provider") or ("Jitsi" if name else ""),
-        "room_id": data.get("room_id") or "",
-        "external_url": data.get("external_url") or "",
+        "provider": provider,
+        "room_id": room_id,
+        "external_url": external_url,
         "description": data.get("description") or "",
         "scheduled_start": str(data.get("scheduled_start") or ""),
         "scheduled_end": str(data.get("scheduled_end") or ""),
@@ -1573,7 +1588,9 @@ def _meeting_summary(meeting):
         "duration_label": _meeting_duration_label(started, ended),
         "organiser": data.get("organiser") or "",
         "organiser_name": _user_display_name(data.get("organiser")),
+        "can_cancel": can_cancel,
         "join_url": _meeting_join_url(name) if name else "",
+        "meeting_url": meeting_url,
     }
 
 
@@ -1628,9 +1645,9 @@ def _serialize_message(row, user=None):
         if not meeting_id and data.get("name"):
             meeting_id = frappe.db.get_value(MEETING_DOCTYPE, {"message": data.get("name")}, "name") or ""
         if meeting_id and frappe.db.exists(MEETING_DOCTYPE, meeting_id):
-            item["meeting"] = _meeting_summary(meeting_id)
+            item["meeting"] = _meeting_summary(meeting_id, user)
         else:
-            item["meeting"] = _meeting_summary({"name": meeting_id, "title": "Meeting unavailable", "status": "Unavailable"})
+            item["meeting"] = _meeting_summary({"name": meeting_id, "title": "Meeting unavailable", "status": "Unavailable"}, user)
     return item
 
 
@@ -3557,11 +3574,14 @@ def _normalize_meeting_type(value):
 
 def _normalize_meeting_provider(value):
     choice = str(value or "Jitsi").strip().lower().replace("-", " ").replace("_", " ")
+    choice = " ".join(choice.split())
     if choice == "jitsi":
         return "Jitsi"
+    if choice in ("jitsi alternate", "jitsi (alternate)", "alternate jitsi", "jitsi alt"):
+        return "Jitsi (Alternate)"
     if choice in ("external link", "external"):
         return "External link"
-    frappe.throw("Meeting provider must be Jitsi or External link.", frappe.ValidationError)
+    frappe.throw("Meeting provider must be Jitsi, Jitsi (Alternate), or External link.", frappe.ValidationError)
 
 
 def _validate_external_url(value):
@@ -3635,8 +3655,10 @@ def _new_meeting_room_id():
             return room_id
 
 
-def _jitsi_domain():
-    domain = str(frappe.conf.get("messages_jitsi_domain") or JITSI_DOMAIN_DEFAULT).strip()
+def _jitsi_domain(provider=None):
+    conf_key = "messages_jitsi_alt_domain" if str(provider or "").strip() == "Jitsi (Alternate)" else "messages_jitsi_domain"
+    default = JITSI_ALT_DOMAIN_DEFAULT if conf_key == "messages_jitsi_alt_domain" else JITSI_DOMAIN_DEFAULT
+    domain = str(frappe.conf.get(conf_key) or default).strip()
     if "://" in domain:
         domain = urlparse(domain).netloc or domain
     return domain.rstrip("/")
@@ -3652,7 +3674,7 @@ def _jitsi_token(doc, user):
     room_id = str(doc.get("room_id") or "")
     if not app_id or not secret or not room_id:
         return ""
-    if str(doc.get("provider") or "Jitsi") != "Jitsi":
+    if str(doc.get("provider") or "Jitsi") not in ("Jitsi", "Jitsi (Alternate)"):
         return ""
     if str(doc.get("status") or "") in ("Ended", "Cancelled"):
         return ""
@@ -3709,9 +3731,9 @@ def _serialize_meeting(doc, user=None):
     member = bool(user and user != "Guest" and is_group_member(user, group))
     manager = bool(member and (data.get("organiser") == user or _meeting_actor_is_admin(user, group)))
     room_id = str(data.get("room_id") or "")
-    domain = _jitsi_domain()
     provider = str(data.get("provider") or "Jitsi")
-    meeting_url = str(data.get("external_url") or "") if provider == "External link" else "https://" + domain + "/" + room_id
+    domain = _jitsi_domain(provider)
+    meeting_url = str(data.get("external_url") or "") if provider == "External link" else ("https://" + domain + "/" + room_id if room_id else "")
     return {
         "name": data.get("name") or "",
         "group": group,
@@ -4051,7 +4073,7 @@ def get_meeting_join_info(meeting=None):
         state = "live"
     else:
         state = "not_member"
-    domain = _jitsi_domain()
+    domain = _jitsi_domain(doc.get("provider"))
     data.update({
         "state": state,
         "status": status,

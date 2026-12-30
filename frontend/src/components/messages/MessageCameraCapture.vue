@@ -362,7 +362,7 @@ html[data-theme="dark"] .camera-error {
 }
 .camera-primary {
   border: none;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .camera-primary:disabled {

@@ -7,12 +7,12 @@
             <div class="groups-head page-top-safe">
               <button v-if="archivedView" type="button" class="archived-back" aria-label="Back to all chats" v-on:click="backToMain">←</button>
               <div class="groups-head-row">
+                <PortalMenuButton v-if="!isEmbedded" />
                 <button v-if="isEmbedded && !archivedView" type="button" class="desk-back" aria-label="Back" title="Back" v-on:click="backToDeskPage">
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <div class="groups-title">{{ archivedView ? 'Archived' : 'Messages' }}</div>
                 <button v-if="!archivedView && canCreateGroup" type="button" class="groups-add" aria-label="New group" title="New group" v-on:click="openNewGroup">+</button>
-                <PortalMenuButton v-if="!isEmbedded" />
               </div>
               <div class="groups-search-wrap">
                 <span class="search-icon">⌕</span>
@@ -129,13 +129,13 @@
                     <circle cx="60" cy="51" r="5" fill="#7C6EE6"/>
                     <circle cx="78" cy="51" r="5" fill="#7C6EE6"/>
                     <rect x="62" y="44" width="86" height="58" rx="17" fill="url(#emptyChatGradient)" opacity="0.12"/>
-                    <rect x="62" y="44" width="86" height="58" rx="17" fill="none" stroke="#C8499A" stroke-width="2" opacity="0.45"/>
-                    <path d="M121 102l2 14-18-14z" fill="var(--qb-illustration-accent)" stroke="#C8499A" stroke-width="2" opacity="0.45"/>
+                    <rect x="62" y="44" width="86" height="58" rx="17" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.45"/>
+                    <path d="M121 102l2 14-18-14z" fill="var(--qb-illustration-accent)" stroke="#94a3b8" stroke-width="2" opacity="0.45"/>
                     <path d="M80 66h50M80 78h34" stroke="#7C6EE6" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
                     <defs>
                       <linearGradient id="emptyChatGradient" x1="62" y1="44" x2="148" y2="102" gradientUnits="userSpaceOnUse">
-                        <stop stop-color="#453D89"/>
-                        <stop offset="1" stop-color="#C8499A"/>
+                        <stop stop-color="#64748b"/>
+                        <stop offset="1" stop-color="#94a3b8"/>
                       </linearGradient>
                     </defs>
                   </svg>
@@ -174,6 +174,7 @@
                         v-on:vote="votePoll"
                         v-on:close-poll="closePoll"
                         v-on:open-meeting="openMeetingFromMessage"
+                        v-on:cancel-meeting="confirmCancelMeeting"
                       />
                       <div class="msg-time-row">
                         <span class="msg-time"><span v-if="m.is_own && !m.sendStatus" class="msg-tick">✓</span> {{ timeLabel(m.sent_at) }}</span>
@@ -411,7 +412,7 @@
                    v-on:meeting-schedule="openMeetingDialog"
                    v-on:meeting-join="joinMeeting"
                    v-on:meeting-end="endMeeting"
-                   v-on:meeting-cancel="cancelMeeting"
+                   v-on:meeting-cancel="confirmCancelMeeting"
                    v-on:meeting-policy="changeMeetingPolicy"
                    v-on:open-send-rules="openSendRules"
                   v-on:close-send-rules="dismissSendRules"
@@ -424,8 +425,8 @@
               <svg class="welcome-art" viewBox="0 0 240 170" aria-hidden="true">
                 <defs>
                   <linearGradient id="welcomeGradient" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#453D89" />
-                    <stop offset="100%" stop-color="#C8499A" />
+                    <stop offset="0%" stop-color="#64748b" />
+                    <stop offset="100%" stop-color="#94a3b8" />
                   </linearGradient>
                 </defs>
                 <circle cx="120" cy="84" r="70" fill="var(--qb-surface-muted, #f1f3f9)" />
@@ -435,9 +436,9 @@
                 <rect x="56" y="73" width="88" height="7" rx="3.5" fill="url(#welcomeGradient)" opacity="0.55" />
                 <rect x="56" y="88" width="54" height="7" rx="3.5" fill="url(#welcomeGradient)" />
                 <circle cx="178" cy="52" r="20" fill="#ffffff" stroke="var(--qb-border-strong, #d7deea)" stroke-width="2" />
-                <path d="M170 52l6 6 12-13" fill="none" stroke="#7c6ee6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="190" cy="120" r="13" fill="#C8499A" opacity="0.16" />
-                <circle cx="48" cy="128" r="9" fill="#7c6ee6" opacity="0.18" />
+                <path d="M170 52l6 6 12-13" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="190" cy="120" r="13" fill="#94a3b8" opacity="0.16" />
+                <circle cx="48" cy="128" r="9" fill="#94a3b8" opacity="0.18" />
               </svg>
               <div class="chat-empty-title">Your conversations</div>
               <div class="chat-empty-sub">Pick a group to catch up on messages, polls and shared files.</div>
@@ -704,6 +705,9 @@ export default {
         open: false,
         kind: '',
         group: '',
+        member: '',
+        readOnly: 0,
+        meeting: '',
         messageName: '',
         title: '',
         message: '',
@@ -1618,7 +1622,7 @@ export default {
       }
     },
     senderColor(value) {
-      var palette = ['#453D89', '#7c6ee6', '#C8499A', '#0ea5a4', '#d97706', '#2563eb', '#7c3aed', '#be185d']
+      var palette = ['#475569', '#64748b', '#0f766e', '#0369a1', '#b45309', '#4b5563', '#6b7280', '#166534']
       var text = String(value || '')
       var hash = 0
       for (var i = 0; i < text.length; i = i + 1) {
@@ -3724,6 +3728,7 @@ export default {
         group: options.group || '',
         member: options.member || '',
         readOnly: options.readOnly ? 1 : 0,
+        meeting: options.meeting || '',
         messageName: options.messageName || '',
         title: options.title || 'Are you sure?',
         message: options.message || '',
@@ -3755,6 +3760,8 @@ export default {
         this.deleteMessage(state.messageName)
       } else if (state.kind === 'restrict-member') {
         this.setMemberRestriction(state.group, state.member, state.readOnly)
+      } else if (state.kind === 'cancel-meeting') {
+        this.cancelMeeting(state.meeting)
       }
     },
     openDeleteChatConfirm() {
@@ -4183,7 +4190,7 @@ export default {
       }
       return this.meetings
     },
-    afterMeetingAction(data, successText) {
+    afterMeetingAction(data, successText, openUrl) {
       if (successText) {
         this.showToast(successText, null, '')
       }
@@ -4191,8 +4198,11 @@ export default {
       if (data && data.group) {
         this.refreshMeetingPreviews()
       }
-      if (data && data.join_url) {
-        this.openMeetingUrl(data.join_url)
+      if (openUrl) {
+        var meetingUrl = String((data && (data.meeting_url || data.external_url || data.join_url)) || '')
+        if (meetingUrl) {
+          this.openMeetingUrl(meetingUrl)
+        }
       }
       return data
     },
@@ -4325,7 +4335,7 @@ export default {
         origin: self.meetingOriginId
       }).then(function(data) {
         self.meetingBusy = false
-        self.afterMeetingAction(data, type + ' meeting started.')
+        self.afterMeetingAction(data, type + ' meeting started.', true)
       }).catch(function(e) {
         self.meetingBusy = false
         self.showToast(self.meetingErrorText(e, 'Unable to start meeting.'), null, 'error')
@@ -4351,7 +4361,7 @@ export default {
         self.meetingBusy = false
         self.meetingDialogOpen = false
         self.meetingDialogError = ''
-        self.afterMeetingAction(data, 'Meeting scheduled.')
+        self.afterMeetingAction(data, 'Meeting scheduled.', false)
       }).catch(function(e) {
         var message = self.meetingErrorText(e, 'Unable to schedule meeting.')
         self.meetingBusy = false
@@ -4389,12 +4399,23 @@ export default {
       if (!value) {
         return false
       }
-      if (window.open) {
-        var opened = window.open(value, '_blank')
+      try {
+        var opened = window.open(value, '_blank', 'noopener,noreferrer')
         if (opened) {
+          try { opened.opener = null } catch (e) {}
           return true
         }
-      }
+      } catch (e) {}
+      try {
+        var a = document.createElement('a')
+        a.href = value
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        return true
+      } catch (e) {}
       window.location.href = value
       return true
     },
@@ -4402,8 +4423,12 @@ export default {
       this.joinMeeting(meeting)
     },
     joinMeeting(meeting) {
-      var direct = meeting && typeof meeting === 'object' ? String(meeting.join_url || '') : ''
-      if (direct) {
+      var direct = ''
+      if (meeting && typeof meeting === 'object') {
+        direct = String(meeting.meeting_url || meeting.external_url || meeting.join_url || '')
+      }
+      // Prefer real meeting URL; internal /group-meeting route is not available in this SPA.
+      if (direct && !/^\/group-meeting(\?|$)/.test(direct)) {
         this.openMeetingUrl(direct)
         return
       }
@@ -4418,8 +4443,8 @@ export default {
         meeting: name
       }).then(function(data) {
         self.meetingBusy = false
-        var url = String((data && data.join_url) || (meeting && meeting.join_url) || '')
-        if (url) {
+        var url = String((data && (data.meeting_url || data.external_url || data.join_url)) || (meeting && (meeting.meeting_url || meeting.external_url || meeting.join_url)) || '')
+        if (url && !/^\/group-meeting(\?|$)/.test(url)) {
           self.openMeetingUrl(url)
           return
         }
@@ -4447,17 +4472,35 @@ export default {
         origin: self.meetingOriginId
       }).then(function(data) {
         self.meetingBusy = false
-        self.afterMeetingAction(data, 'Meeting ended.')
+        self.afterMeetingAction(data, 'Meeting ended.', false)
       }).catch(function() {
         self.meetingBusy = false
         self.showToast("Couldn't end the meeting. Please try again.", null, 'error')
       })
     },
-    cancelMeeting(meeting) {
-      if (!meeting || meeting.can_cancel === false || this.meetingBusy) {
+    confirmCancelMeeting(meeting) {
+      var row = meeting && typeof meeting === 'object' ? meeting : { name: meeting }
+      var name = this.meetingIdentifier(row)
+      if (!name || !row || row.can_cancel === false || this.meetingBusy) {
         return
       }
-      var name = this.meetingIdentifier(meeting)
+      var title = String(row.title || 'this meeting').trim() || 'this meeting'
+      this.openConfirm({
+        kind: 'cancel-meeting',
+        meeting: name,
+        title: 'Cancel meeting?',
+        message: 'Cancel "' + title + '"? Members will see it as cancelled.',
+        confirmLabel: 'Cancel meeting',
+        cancelLabel: 'Keep meeting',
+        danger: true
+      })
+    },
+    cancelMeeting(meeting) {
+      var row = meeting && typeof meeting === 'object' ? meeting : { name: meeting }
+      if (!row || row.can_cancel === false || this.meetingBusy) {
+        return
+      }
+      var name = this.meetingIdentifier(row)
       if (!name) {
         return
       }
@@ -4468,7 +4511,7 @@ export default {
         origin: self.meetingOriginId
       }).then(function(data) {
         self.meetingBusy = false
-        self.afterMeetingAction(data, 'Meeting cancelled.')
+        self.afterMeetingAction(data, 'Meeting cancelled.', false)
       }).catch(function(e) {
         self.meetingBusy = false
         self.showToast(self.meetingErrorText(e, 'Unable to cancel meeting.'), null, 'error')
@@ -5255,10 +5298,13 @@ export default {
   padding: 0;
   min-width: 0;
   background: var(--qb-surface, #ffffff);
-  border: 1px solid rgba(69, 61, 137, 0.1);
+  border: 1px solid #d5dae2;
   border-radius: 22px;
-  box-shadow: 0 18px 48px rgba(69, 61, 137, 0.16);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
   overflow: hidden;
+}
+html[data-theme="dark"] .messages-shell {
+  border-color: #3a3648;
 }
 .groups-panel {
   position: relative;
@@ -5271,14 +5317,14 @@ export default {
   flex-direction: column;
   border-radius: 0;
   background: var(--qb-surface, #ffffff);
-  box-shadow: inset -1px 0 0 #ece8f7;
+  border-right: 1px solid var(--qb-border-accent, var(--qb-border));
 }
 .groups-head {
   flex: 0 0 auto;
   padding: 12px;
   border-bottom: 1px solid var(--qb-border, #eef2f7);
-  background: linear-gradient(105deg, #453D89, #C8499A);
-  color: #ffffff;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
 }
 .groups-head-row {
   display: flex;
@@ -5294,16 +5340,16 @@ export default {
   width: 44px;
   height: 44px;
   box-sizing: border-box;
-  border: 1px solid var(--qb-bubble-border, rgba(255, 255, 255, 0.55));
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 999px;
-  background: var(--qb-bubble-card-bg, rgba(255, 255, 255, 0.14));
-  color: var(--qb-on-brand, #ffffff);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #334155);
   cursor: pointer;
 }
 .desk-back:hover,
 .desk-back:focus-visible {
-  background: var(--qb-bubble-btn-bg, rgba(255, 255, 255, 0.28));
-  outline: 2px solid var(--qb-on-brand, #ffffff);
+  background: var(--qb-surface-soft, #f8fafc);
+  outline: 2px solid #cbd5e1;
   outline-offset: 1px;
 }
 .groups-title {
@@ -5325,18 +5371,18 @@ export default {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #334155);
   font-size: 19px;
   line-height: 1;
   cursor: pointer;
 }
 .groups-add:hover,
 .groups-add:focus-visible {
-  background: rgba(255, 255, 255, 0.28);
-  outline: 2px solid #ffffff;
+  background: var(--qb-surface-soft, #f8fafc);
+  outline: 2px solid #cbd5e1;
   outline-offset: 1px;
 }
 .groups-search-wrap {
@@ -5344,13 +5390,14 @@ export default {
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
-  border-radius: 9px;
+  border: 1px solid var(--qb-border, #e2e8f0);
+  border-radius: 10px;
   padding: 0 9px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--qb-surface-soft, #f8fafc);
 }
 .search-icon {
   flex: 0 0 auto;
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-muted, #64748b);
   font-size: 15px;
 }
 .archived-back {
@@ -5361,10 +5408,10 @@ export default {
   height: 26px;
   margin-bottom: 6px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #334155);
   font-size: 15px;
   cursor: pointer;
 }
@@ -5386,7 +5433,7 @@ export default {
 .archived-row:focus-visible,
 .toast-undo:focus-visible {
   background: var(--qb-surface-soft, #f8f6ff);
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 .archived-icon {
@@ -5411,8 +5458,9 @@ export default {
   min-width: 18px;
   padding: 2px 5px;
   border-radius: 999px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
-  color: #ffffff;
+  background: var(--qb-surface-soft, #f1f5f9);
+  color: var(--qb-text, #334155);
+  border: 1px solid var(--qb-border, #dbe3ee);
   font-size: 9px;
   font-weight: 800;
   text-align: center;
@@ -5449,7 +5497,7 @@ export default {
   color: #8a5a16;
   font-size: 12px;
   font-weight: 600;
-  box-shadow: 0 3px 10px rgba(69, 61, 137, 0.07);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
 }
 .group-row {
   width: 100%;
@@ -5471,7 +5519,7 @@ export default {
   outline: none;
 }
 .group-row:focus-visible {
-  box-shadow: inset 0 0 0 2px #7c6ee6;
+  box-shadow: inset 0 0 0 2px #d88ab8;
 }
 .row-archive {
   flex: 0 0 auto;
@@ -5481,7 +5529,7 @@ export default {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  border: 1px solid var(--qb-border-accent, #d8cef4);
+  border: 1px solid var(--qb-border-accent, #f0dce8);
   border-radius: 999px;
   background: var(--qb-surface, #ffffff);
   color: var(--qb-primary-text, #453d89);
@@ -5493,7 +5541,7 @@ export default {
   opacity: 1;
 }
 .row-archive:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 .group-row-active {
@@ -5509,7 +5557,7 @@ export default {
   justify-content: center;
   border-radius: 50%;
   color: #ffffff;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   font-size: 13px;
   font-weight: 800;
 }
@@ -5553,7 +5601,7 @@ export default {
   text-overflow: ellipsis;
 }
 .group-row-typing {
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-muted, #64748b);
   font-weight: 800;
 }
 .group-unread {
@@ -5561,7 +5609,7 @@ export default {
   min-width: 18px;
   text-align: center;
   border-radius: 999px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
   font-size: 9px;
   font-weight: 800;
@@ -5589,10 +5637,10 @@ export default {
   padding: 12px 14px;
   color-scheme: light;
   background-color: var(--messages-pane-bg, var(--qb-surface-soft));
-  background-image: var(--messages-wallpaper), radial-gradient(circle at 0% 0%, #FBFAFF 0%, rgba(251,250,255,0) 55%), radial-gradient(circle at 100% 100%, #FCEFF7 0%, rgba(252,239,247,0) 50%), linear-gradient(135deg, #FBFAFF 0%, #F1EBFB 52%, #FCEFF7 100%);
+  background-image: var(--messages-wallpaper), radial-gradient(circle at 0% 0%, #f8fafc 0%, rgba(248,250,252,0) 55%), radial-gradient(circle at 100% 100%, #f1f5f9 0%, rgba(241,245,249,0) 50%), linear-gradient(135deg, #f8fafc 0%, #f3f6fa 52%, #eef2f7 100%);
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-size: 132px 132px, 100% 100%, 100% 100%, 100% 100%;
-  scrollbar-color: var(--qb-scrollbar-thumb, #d8cef4) var(--qb-scrollbar-track, #faf9fe);
+  scrollbar-color: var(--qb-scrollbar-thumb, #f0dce8) var(--qb-scrollbar-track, #faf9fe);
 }
 html[data-theme="dark"] .messages-list {
   background-color: var(--messages-pane-bg);
@@ -5646,7 +5694,7 @@ html[data-theme="dark"] .messages-list {
   border: 1px solid var(--qb-border-strong, #d7deea);
   border-radius: 5px;
   background: var(--qb-surface, #ffffff);
-  color: var(--qb-primary-text, #453D89);
+  color: var(--qb-text, #334155);
   font-family: inherit;
   font-size: 10px;
   font-weight: 800;
@@ -5684,7 +5732,7 @@ html[data-theme="dark"] .messages-list {
   color: var(--qb-muted, #5b5470);
   background: var(--messages-surface-soft, #f8f5fa);
   border: 1px solid var(--qb-border, #e7dff8);
-  box-shadow: 0 2px 8px rgba(69, 61, 137, 0.08);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   padding: 5px 12px;
   border-radius: 999px;
 }
@@ -5697,7 +5745,7 @@ html[data-theme="dark"] .messages-list {
   border: 1px solid var(--qb-border-light, #f0eaf4);
   border-radius: 999px;
   background: var(--qb-surface-soft, #f8f6ff);
-  box-shadow: 0 4px 12px rgba(69, 61, 137, 0.07);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
   color: var(--qb-muted, #6c638f);
   font-size: 10px;
   font-weight: 600;
@@ -5716,7 +5764,7 @@ html[data-theme="dark"] .messages-list {
   color: var(--messages-muted, #5b5470);
   font-size: 10px;
   font-weight: 800;
-  box-shadow: 0 4px 12px rgba(69, 61, 137, 0.09);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09);
   backdrop-filter: blur(6px);
 }
 .jump-latest {
@@ -5734,7 +5782,7 @@ html[data-theme="dark"] .messages-list {
   border-radius: 50%;
   background: var(--qb-surface, #ffffff);
   color: var(--qb-primary-text, #453d89);
-  box-shadow: 0 8px 20px rgba(69, 61, 137, 0.18);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
   cursor: pointer;
 }
 .jump-latest-count {
@@ -5748,7 +5796,7 @@ html[data-theme="dark"] .messages-list {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
   font-size: 9px;
   font-weight: 800;
@@ -5803,7 +5851,7 @@ html[data-theme="dark"] .messages-list {
   justify-content: center;
   border-radius: 50%;
   color: #ffffff;
-  box-shadow: 0 0 0 2px #ffffff, 0 2px 7px rgba(69, 61, 137, 0.2);
+  box-shadow: 0 0 0 2px var(--qb-surface, #ffffff), 0 2px 7px rgba(15, 23, 42, 0.12);
   font-size: 10px;
   font-weight: 800;
 }
@@ -5814,22 +5862,26 @@ html[data-theme="dark"] .messages-list {
   border-radius: 18px;
   padding: 9px 11px 7px 11px;
   min-width: 0;
-  box-shadow: 0 6px 16px rgba(69, 61, 137, 0.1);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
 }
 .msg-row .msg-bubble {
   max-width: 68%;
 }
 .msg-bubble-own {
-  background: var(--qb-bubble-gradient);
-  color: var(--qb-bubble-text);
-  border: 1px solid var(--qb-bubble-border);
-  box-shadow: var(--qb-bubble-shadow);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #1f2937);
+  border: 1px solid #d5dae2;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 }
 .msg-bubble-other {
-  background: var(--qb-bubble-gradient);
-  color: var(--qb-bubble-text);
-  border: 1px solid var(--qb-bubble-border);
-  box-shadow: var(--qb-bubble-shadow);
+  background: var(--qb-surface-soft, #f8fafc);
+  color: var(--qb-text, #1f2937);
+  border: 1px solid #d5dae2;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+html[data-theme="dark"] .msg-bubble-own,
+html[data-theme="dark"] .msg-bubble-other {
+  border-color: #3a3648;
 }
 .msg-meta-line {
   font-size: 10px;
@@ -5839,19 +5891,20 @@ html[data-theme="dark"] .messages-list {
   flex-wrap: wrap;
 }
 .msg-bubble-other .msg-meta-line {
-  color: var(--qb-bubble-text-muted, rgba(255, 255, 255, 0.9));
+  color: var(--qb-muted, #64748b);
 }
 .msg-sender {
   font-weight: 800;
-  color: var(--qb-bubble-text, #ffffff);
+  color: var(--qb-text-strong, #1e293b);
 }
 .msg-role {
   display: inline-flex;
   align-items: center;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--qb-bubble-card-bg, rgba(255, 255, 255, 0.14));
-  color: var(--qb-bubble-text, #ffffff);
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-muted, #64748b);
+  border: 1px solid var(--qb-border, #e2e8f0);
   font-size: 9px;
   font-weight: 800;
   line-height: 1.5;
@@ -5880,7 +5933,7 @@ html[data-theme="dark"] .messages-list {
 }
 .msg-tick {
   font-size: 10px;
-  color: #a7f3d0;
+  color: #16a34a;
 }
 .msg-send-state {
   display: inline-flex;
@@ -5891,30 +5944,30 @@ html[data-theme="dark"] .messages-list {
   white-space: nowrap;
 }
 .msg-send-state-sending {
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--qb-muted, #64748b);
 }
 .msg-send-state-failed {
-  color: #ffe4e6;
+  color: #dc2626;
 }
 .msg-retry {
   min-height: 22px;
   padding: 1px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #334155);
   font-family: inherit;
   font-size: 9px;
   font-weight: 800;
   cursor: pointer;
 }
 .msg-retry:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid #c8499a;
   outline-offset: 1px;
 }
 .msg-bubble-own .msg-time,
 .msg-bubble-other .msg-time {
-  color: var(--qb-bubble-text-muted, rgba(255, 255, 255, 0.9));
+  color: var(--qb-muted, #64748b);
 }
 .msg-action-wrap {
   position: relative;
@@ -5932,7 +5985,7 @@ html[data-theme="dark"] .messages-list {
   border: 1px solid var(--qb-border, #e7dff8);
   border-radius: 6px;
   background: var(--qb-surface, #ffffff);
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
   line-height: 1;
   opacity: 0;
@@ -5946,7 +5999,7 @@ html[data-theme="dark"] .messages-list {
   opacity: 1;
 }
 .msg-action-btn:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 1px;
 }
 .msg-action-menu {
@@ -5962,7 +6015,7 @@ html[data-theme="dark"] .messages-list {
   border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 10px;
   background: var(--qb-surface, #ffffff);
-  box-shadow: 0 8px 20px rgba(69, 61, 137, 0.18);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
 }
 .msg-action-menu button {
   width: 100%;
@@ -5996,10 +6049,10 @@ html[data-theme="dark"] .messages-list {
   color: var(--qb-text-soft, #475569);
 }
 .msg-match {
-  box-shadow: 0 0 0 2px #d8cef4;
+  box-shadow: 0 0 0 2px #f0dce8;
 }
 .msg-match-current {
-  box-shadow: 0 0 0 2px #7c6ee6;
+  box-shadow: 0 0 0 2px #d88ab8;
 }
 .composer-typing {
   flex: 0 0 auto;
@@ -6008,7 +6061,7 @@ html[data-theme="dark"] .messages-list {
   gap: 7px;
   padding: 4px 12px 0 12px;
   background: var(--qb-surface, #ffffff);
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-muted, #64748b);
   font-size: 10px;
   font-weight: 700;
   min-width: 0;
@@ -6022,7 +6075,7 @@ html[data-theme="dark"] .messages-list {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #7c6ee6;
+  background: #c8499a;
   animation: message-typing-dot 1.1s infinite ease-in-out;
 }
 .typing-dots span:nth-child(2) {
@@ -6086,12 +6139,12 @@ html[data-theme="dark"] .messages-list {
   border: 1px solid var(--messages-border, #e7dff8);
   border-radius: 18px;
   background: var(--qb-surface, #ffffff);
-  box-shadow: 0 3px 12px rgba(69, 61, 137, 0.08);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
 }
 
 .input-row:focus-within {
   border-color: var(--qb-primary-text, #453d89);
-  box-shadow: 0 0 0 3px rgba(124, 110, 230, 0.12);
+  box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.12);
 }
 .msg-input {
   flex: 1 1 auto;
@@ -6126,18 +6179,19 @@ html[data-theme="dark"] .messages-list {
   justify-content: center;
   box-sizing: border-box;
   padding: 0;
-  border: none;
+  border: 1px solid var(--qb-border, #dbe3ee);
   border-radius: 50%;
   cursor: pointer;
-  color: #ffffff;
-  background: linear-gradient(135deg, #453D89, #C8499A);
-  box-shadow: 0 4px 12px rgba(69, 61, 137, 0.28);
+  color: var(--qb-text, #334155);
+  background: var(--qb-surface, #ffffff);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .send-btn:hover:not(:disabled),
 .send-btn:focus-visible {
   transform: translateY(-1px);
   outline: none;
-  box-shadow: 0 6px 16px rgba(200, 73, 154, 0.32);
+  background: var(--qb-surface-soft, #f8fafc);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
 }
 .send-btn:disabled {
   opacity: 0.48;
@@ -6177,7 +6231,7 @@ html[data-theme="dark"] .messages-list {
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-muted, #64748b);
   cursor: pointer;
   padding: 0;
 }
@@ -6215,7 +6269,7 @@ html[data-theme="dark"] .messages-list {
 .tool-btn:focus-visible,
 .send-btn:focus-visible,
 .jump-latest:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 .hidden-file-input {
@@ -6240,7 +6294,7 @@ html[data-theme="dark"] .messages-list {
 .upload-progress-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   transition: width 0.2s ease;
 }
 .upload-progress-label {
@@ -6299,8 +6353,8 @@ html[data-theme="dark"] .messages-list {
   gap: 10px;
   padding: 12px;
   border-bottom: 1px solid var(--qb-border, #eef2f7);
-  background: linear-gradient(105deg, #453D89, #C8499A);
-  color: #ffffff;
+  background: var(--qb-surface, #ffffff);
+  color: var(--qb-text, #334155);
 }
 .drawer-heading {
   flex: 1 1 auto;
@@ -6309,11 +6363,12 @@ html[data-theme="dark"] .messages-list {
 .drawer-title {
   font-size: 14px;
   font-weight: 800;
+  color: var(--qb-text-strong, #1e293b);
 }
 .drawer-sub {
   margin-top: 2px;
   font-size: 10px;
-  opacity: 0.9;
+  color: var(--qb-muted, #64748b);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6322,10 +6377,10 @@ html[data-theme="dark"] .messages-list {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--qb-border, #e2e8f0);
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: var(--qb-surface-soft, #f8fafc);
+  color: var(--qb-text, #334155);
   font-size: 19px;
   line-height: 1;
   cursor: pointer;
@@ -6385,7 +6440,7 @@ html[data-theme="dark"] .messages-list {
 .member-check {
   flex: 0 0 auto;
   margin: 0;
-  accent-color: #7c6ee6;
+  accent-color: #c8499a;
 }
 .member-name {
   flex: 1 1 auto;
@@ -6396,7 +6451,7 @@ html[data-theme="dark"] .messages-list {
 }
 .member-role {
   flex: 0 0 auto;
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-muted, #64748b);
   font-size: 10px;
   font-weight: 700;
 }
@@ -6404,8 +6459,8 @@ html[data-theme="dark"] .messages-list {
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--qb-surface-soft, #f1ecff);
-  color: #6b5bd6;
+  background: var(--qb-surface-soft, #fdf2f8);
+  color: #c8499a;
   font-size: 9px;
   font-weight: 800;
 }
@@ -6415,8 +6470,9 @@ html[data-theme="dark"] .messages-list {
   padding: 4px 8px;
   border: 1px solid #ded6f6;
   border-radius: 999px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
-  color: #ffffff;
+  background: #fff7fb;
+  color: #a43678;
+  border: 1px solid #e7c6dc;
   font-family: inherit;
   font-size: 9px;
   font-weight: 800;
@@ -6494,9 +6550,9 @@ html[data-theme="dark"] .messages-list {
   max-width: min(360px, calc(100vw - 32px));
   box-sizing: border-box;
   border-radius: 12px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: #1f2937;
   color: #ffffff;
-  box-shadow: 0 12px 28px rgba(69, 61, 137, 0.28);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
   padding: 10px 12px;
   font-size: 12px;
   font-weight: 700;
@@ -6612,14 +6668,44 @@ html[data-theme="dark"] .messages-list {
     padding: 9px 10px;
   }
   .groups-head {
-    padding: 10px;
-    padding-right: 12px;
+    padding: 10px 12px 12px;
   }
   body.messages-chat-open .groups-head {
     padding-right: 12px;
   }
+  .groups-search-wrap {
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 14px;
+  }
+  .groups-search {
+    height: 44px;
+    font-size: 15px;
+  }
+  .search-icon {
+    font-size: 18px;
+  }
   .group-row {
-    padding: 9px 10px;
+    padding: 12px 12px;
+    gap: 12px;
+    min-height: 72px;
+  }
+  .group-row-name {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .group-row-preview {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .group-row-time {
+    font-size: 11px;
+  }
+  .groups-panel .avatar {
+    width: 46px;
+    height: 46px;
+    flex-basis: 46px;
+    font-size: 14px;
   }
   .messages-list {
     padding: 8px 10px;
@@ -6733,6 +6819,16 @@ html[data-theme="dark"] .messages-list {
   .send-btn:focus-visible {
     transform: none;
   }
+}
+
+.groups-head-row :deep(.portal-menu-button) {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  font-size: 17px;
 }
 </style>
 <style>

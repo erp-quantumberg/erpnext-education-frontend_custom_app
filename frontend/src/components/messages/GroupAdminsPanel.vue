@@ -168,7 +168,7 @@ export default {
   padding: calc(10px + env(safe-area-inset-top)) 12px 10px 12px;
   box-sizing: border-box;
   border-bottom: 1px solid #f1edf9;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .admin-back {
@@ -222,7 +222,7 @@ html[data-theme="dark"] .admin-note {
   margin-bottom: 8px;
   border-radius: 12px;
   background: var(--qb-surface, #ffffff);
-  box-shadow: 0 4px 14px rgba(69, 61, 137, 0.08);
+  box-shadow: 0 4px 14px rgba(200, 73, 154, 0.08);
 }
 .admin-shield {
   width: 32px;
@@ -232,8 +232,8 @@ html[data-theme="dark"] .admin-note {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--qb-surface-soft, #f1ecff);
-  color: #6b5bd6;
+  background: var(--qb-surface-soft, #fdf2f8);
+  color: #c8499a;
 }
 .admin-copy {
   display: flex;
@@ -271,7 +271,7 @@ html[data-theme="dark"] .admin-note {
   padding: 7px 10px;
   border: 1px solid #ded6f6;
   border-radius: 999px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
   font-size: 11px;
   font-weight: 600;
@@ -279,10 +279,52 @@ html[data-theme="dark"] .admin-note {
 }
 .admin-change-remove {
   background: var(--qb-surface, #ffffff);
-  color: #6b5bd6;
+  color: #c8499a;
 }
 .admin-change-btn:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
+html[data-theme="dark"] .meeting-card,
+html[data-theme="dark"] .meeting-start-box,
+html[data-theme="dark"] .meeting-policy-box,
+html[data-theme="dark"] .info-shell,
+html[data-theme="dark"] .info-panel,
+html[data-theme="dark"] .members-panel,
+html[data-theme="dark"] .panel-card,
+html[data-theme="dark"] .group-admin-card {
+  background: var(--qb-surface, #17151f) !important;
+  border-color: var(--qb-border, #2d2938) !important;
+  color: var(--qb-text, #f8f6fc) !important;
+}
+html[data-theme="dark"] .meeting-title,
+html[data-theme="dark"] .meeting-card-title,
+html[data-theme="dark"] .meeting-meta,
+html[data-theme="dark"] .meeting-organiser,
+html[data-theme="dark"] .meeting-note,
+html[data-theme="dark"] .meeting-section-head,
+html[data-theme="dark"] .meeting-empty,
+html[data-theme="dark"] .member-name,
+html[data-theme="dark"] .member-role,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .panel-title,
+html[data-theme="dark"] .info-name,
+html[data-theme="dark"] .info-sub {
+  color: var(--qb-text, #f8f6fc) !important;
+}
+html[data-theme="dark"] .meeting-open-btn,
+html[data-theme="dark"] .meeting-action-btn,
+html[data-theme="dark"] .meeting-schedule-btn,
+html[data-theme="dark"] .meeting-policy-btn {
+  background: #2a2230 !important;
+  color: #f2c6df !important;
+  border-color: #5a3a52 !important;
+}
+html[data-theme="dark"] .meeting-status {
+  background: rgba(200,73,154,0.16) !important;
+  color: #f2c6df !important;
+  border-color: rgba(200,73,154,0.28) !important;
+}
+
 </style>

@@ -128,7 +128,7 @@ export default {
   justify-content: center;
   border-radius: 50%;
   color: #ffffff;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   font-size: 10px;
   font-weight: 800;
 }
@@ -147,7 +147,7 @@ export default {
   text-overflow: ellipsis;
 }
 .contact-role {
-  color: var(--qb-brand-violet, #7c6ee6);
+  color: var(--qb-brand-violet, #c8499a);
   font-size: 10px;
   font-weight: 700;
 }

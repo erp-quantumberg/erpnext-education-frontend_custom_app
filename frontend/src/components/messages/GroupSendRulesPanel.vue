@@ -234,7 +234,7 @@ export default {
   padding: calc(10px + env(safe-area-inset-top)) 12px 10px 12px;
   box-sizing: border-box;
   border-bottom: 1px solid #f1edf9;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 .send-rules-back {
@@ -281,14 +281,14 @@ export default {
   border: 1px solid #eee9f8;
   border-radius: 14px;
   background: var(--qb-surface-soft, #fcfbff);
-  box-shadow: 0 5px 14px rgba(69, 61, 137, 0.06);
+  box-shadow: 0 5px 14px rgba(200, 73, 154, 0.06);
   cursor: pointer;
 }
 .send-rule-radio,
 .send-rule-checkbox {
   flex: 0 0 auto;
   margin: 2px 0 0 0;
-  accent-color: #7c6ee6;
+  accent-color: #c8499a;
 }
 .send-rule-copy {
   display: flex;
@@ -312,7 +312,7 @@ export default {
   border: 1px solid #eee9f8;
   border-radius: 14px;
   background: var(--qb-surface, #ffffff);
-  box-shadow: 0 5px 14px rgba(69, 61, 137, 0.06);
+  box-shadow: 0 5px 14px rgba(200, 73, 154, 0.06);
 }
 .send-rule-picker-title {
   margin-bottom: 8px;
@@ -334,7 +334,7 @@ export default {
   outline: none;
 }
 .send-rule-search:focus {
-  border-color: #7c6ee6;
+  border-color: #c8499a;
   background: var(--qb-surface, #ffffff);
 }
 .send-rule-member {
@@ -361,7 +361,7 @@ export default {
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--qb-surface-soft, #f1ecff);
+  background: var(--qb-surface-soft, #fdf2f8);
   color: var(--qb-primary-text, #453d89);
   font-size: 9px;
   font-weight: 800;
@@ -403,9 +403,9 @@ export default {
 }
 .send-rule-save {
   border: none;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
-  box-shadow: 0 8px 18px rgba(69, 61, 137, 0.2);
+  box-shadow: 0 8px 18px rgba(200, 73, 154, 0.2);
 }
 .send-rule-save:disabled {
   opacity: 0.6;
@@ -415,7 +415,7 @@ export default {
 .send-rule-search:focus-visible,
 .send-rule-cancel:focus-visible,
 .send-rule-save:focus-visible {
-  outline: 2px solid #7c6ee6;
+  outline: 2px solid #c8499a;
   outline-offset: 2px;
 }
 @media (max-width: 375px) {

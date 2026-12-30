@@ -2,12 +2,15 @@ if (!window.backendDashboardThemeSync) {
 	window.backendDashboardThemeSync = (function () {
 		var state = {
 			observer: null,
+			domObserver: null,
 			media: null,
 			frame: null,
 			bar: null,
 			button: null,
 			mediaBound: false,
-			visibilityBound: false
+			visibilityBound: false,
+			domBound: false,
+			applyTimer: null
 		};
 
 		function resolveTheme() {
@@ -37,6 +40,29 @@ if (!window.backendDashboardThemeSync) {
 			}, 220);
 		}
 
+		function scheduleApply() {
+			if (state.applyTimer) return;
+			state.applyTimer = window.setTimeout(function () {
+				state.applyTimer = null;
+				apply();
+			}, 0);
+		}
+
+		function portalFrames() {
+			var frames = [];
+			var nodes = document.querySelectorAll('iframe');
+			for (var i = 0; i < nodes.length; i++) {
+				var src = String(nodes[i].getAttribute('src') || nodes[i].src || '');
+				if (src.indexOf('frontend_custom_app/frontend/index.html') !== -1 || src.indexOf('/student-portal') !== -1) {
+					frames.push(nodes[i]);
+				}
+			}
+			if (state.frame && frames.indexOf(state.frame) === -1) {
+				frames.push(state.frame);
+			}
+			return frames;
+		}
+
 		function apply() {
 			var themeName = resolveTheme();
 			var root = document.documentElement;
@@ -47,22 +73,25 @@ if (!window.backendDashboardThemeSync) {
 			if (state.button) {
 				state.button.setAttribute('aria-pressed', themeName === 'dark' ? 'true' : 'false');
 			}
-			var frame = state.frame;
-			if (frame) {
-				var frameRoot = frame.contentDocument && frame.contentDocument.documentElement;
-				if (frameRoot) {
-					frameRoot.setAttribute('data-theme', themeName);
-					frameRoot.setAttribute('data-theme-mode', themeName);
-					frameRoot.style.colorScheme = themeName;
-					fadeRoot(frameRoot);
-				}
-				if (frame.contentWindow) {
-					frame.contentWindow.postMessage({
-						type: 'backend-dashboard-theme',
-						theme: themeName
-					}, window.location.origin);
-				}
-			}
+			// Sync every portal iframe (dashboard, messages, etc.), not only the
+			// frame that happened to be attached when the topbar was created.
+			portalFrames().forEach(function (frame) {
+				try {
+					var frameRoot = frame.contentDocument && frame.contentDocument.documentElement;
+					if (frameRoot) {
+						frameRoot.setAttribute('data-theme', themeName);
+						frameRoot.setAttribute('data-theme-mode', themeName);
+						frameRoot.style.colorScheme = themeName;
+						fadeRoot(frameRoot);
+					}
+					if (frame.contentWindow) {
+						frame.contentWindow.postMessage({
+							type: 'backend-dashboard-theme',
+							theme: themeName
+						}, window.location.origin);
+					}
+				} catch (e) {}
+			});
 			fadeRoot(root);
 		}
 
@@ -74,6 +103,19 @@ if (!window.backendDashboardThemeSync) {
 				attributes: true,
 				attributeFilter: ['data-theme', 'data-theme-mode']
 			});
+			if (!state.domBound && document.body) {
+				state.domObserver = new MutationObserver(scheduleApply);
+				state.domObserver.observe(document.body, { childList: true });
+				state.domBound = true;
+				if (typeof frappe !== 'undefined') {
+					if (typeof $ !== 'undefined' && $(document).on) {
+						$(document).on('page-change.backendDashboardTheme', scheduleApply);
+					}
+					if (frappe.router && frappe.router.on) {
+						frappe.router.on('change', scheduleApply);
+					}
+				}
+			}
 			if (!state.mediaBound && window.matchMedia) {
 				state.media = window.matchMedia('(prefers-color-scheme: dark)');
 				state.media.addEventListener('change', apply);
@@ -84,6 +126,9 @@ if (!window.backendDashboardThemeSync) {
 		function disconnect() {
 			if (state.observer) {
 				state.observer.disconnect();
+			}
+			if (state.domObserver) {
+				state.domObserver.disconnect();
 			}
 		}
 
@@ -302,6 +347,18 @@ window.backendDashboardLanguageTranslator = (function () {
 	};
 })();
 
+function isNonDashboardTopbarRoute(wrapper) {
+	var route = [];
+	if (typeof frappe !== 'undefined' && typeof frappe.get_route === 'function') {
+		route = frappe.get_route() || [];
+	}
+	var path = window.location.pathname || '';
+	var routeKey = wrapper && (wrapper.getAttribute('data-page-route') || wrapper.getAttribute('data-page-name'));
+	return route.indexOf('messages') !== -1
+		|| routeKey === 'messages'
+		|| /(?:^|\/)messages(?:\/|$)/.test(path);
+}
+
 window.backendDashboardTopbarCreate = function (page, role) {
 	try {
 	var wrapper = page && page.wrapper && page.wrapper[0];
@@ -309,6 +366,12 @@ window.backendDashboardTopbarCreate = function (page, role) {
 	var main = page && page.main && page.main[0];
 
 	if (!wrapper || !pageHead || !main) {
+		return;
+	}
+	if (isNonDashboardTopbarRoute(wrapper)) {
+		var stray = document.querySelector('.backend-dashboard-topbar');
+		if (stray) stray.remove();
+		if (pageHead) pageHead.classList.add('backend-dashboard-page-head');
 		return;
 	}
 	var existing = wrapper.querySelector('.backend-dashboard-topbar');
@@ -324,7 +387,7 @@ window.backendDashboardTopbarCreate = function (page, role) {
 		style = document.createElement('link');
 		style.id = 'backend-dashboard-topbar-style';
 		style.rel = 'stylesheet';
-		style.href = '/assets/frontend_custom_app/css/desk_dashboard_topbar.css?v=12';
+		style.href = '/assets/frontend_custom_app/css/desk_dashboard_topbar.css?v=15';
 		document.head.appendChild(style);
 	}
 
@@ -523,6 +586,12 @@ window.backendDashboardTopbarCreate = function (page, role) {
 			frappe.theme_switcher = new frappe.ui.ThemeSwitcher();
 		}
 		frappe.theme_switcher.toggle_theme(nextTheme);
+		window.setTimeout(function () {
+			if (window.backendDashboardThemeSync) window.backendDashboardThemeSync.apply();
+		}, 60);
+		window.setTimeout(function () {
+			if (window.backendDashboardThemeSync) window.backendDashboardThemeSync.apply();
+		}, 500);
 	}
 
 	addMenuItem('Edit Profile', function () {
@@ -600,6 +669,49 @@ window.backendDashboardTopbarCreate = function (page, role) {
 	}
 };
 
+// Never show the dashboard topbar (search / language / theme row) on Messages.
+(function () {
+	function onMessagesRoute() {
+		if (typeof frappe !== 'undefined' && frappe.get_route) {
+			var route = frappe.get_route() || [];
+			if (route.indexOf('messages') !== -1) return true;
+		}
+		var bodyRoute = document.body && document.body.getAttribute('data-route');
+		if (bodyRoute && /(?:^|\/)messages(?:\/|$)/.test(bodyRoute)) return true;
+		return /(?:^|\/)messages(?:\/|$)/.test(window.location.pathname || '');
+	}
+
+	function purgeMessagesTopbar() {
+		if (!onMessagesRoute()) return;
+		document.querySelectorAll('.backend-dashboard-topbar').forEach(function (bar) {
+			bar.classList.add('is-on-messages');
+			bar.remove();
+		});
+		document.querySelectorAll('#page-messages .page-head, [data-page-route="messages"] .page-head').forEach(function (head) {
+			head.classList.add('backend-dashboard-page-head');
+			head.style.setProperty('display', 'none', 'important');
+		});
+	}
+
+	try {
+		if (onMessagesRoute()) {
+			localStorage.removeItem('_page:messages');
+		}
+	} catch (e) {}
+
+	if (typeof MutationObserver !== 'undefined' && document.body) {
+		var purgeObserver = new MutationObserver(purgeMessagesTopbar);
+		purgeObserver.observe(document.body, { childList: true, subtree: true });
+	}
+	if (typeof frappe !== 'undefined') {
+		if (frappe.after_ajax) frappe.after_ajax(purgeMessagesTopbar);
+		if (frappe.router && frappe.router.on) frappe.router.on('change', purgeMessagesTopbar);
+	}
+	setTimeout(purgeMessagesTopbar, 0);
+	setTimeout(purgeMessagesTopbar, 300);
+	setTimeout(purgeMessagesTopbar, 1500);
+})();
+
 // Auto-mount for dashboard pages (defensive: works even if page JS is cached)
 (function () {
 	if (window.__backendDashboardTopbarAutoMounted) {
@@ -616,8 +728,7 @@ window.backendDashboardTopbarCreate = function (page, role) {
 		var parts = routeParts();
 		var map = {
 			'education-dashboard': 'Education Manager',
-			'instructor-dashboard': 'Instructor',
-			'messages': 'User'
+			'instructor-dashboard': 'Instructor'
 		};
 		var pageName = '';
 		var role = '';

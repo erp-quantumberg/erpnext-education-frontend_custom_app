@@ -156,7 +156,7 @@ export default {
 }
 .poll-question:focus,
 .poll-option:focus {
-  border-color: #7c6ee6;
+  border-color: #c8499a;
 }
 .poll-option-row {
   display: flex;
@@ -212,7 +212,7 @@ export default {
 }
 .poll-create {
   border: none;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 @media (max-width: 768px) {

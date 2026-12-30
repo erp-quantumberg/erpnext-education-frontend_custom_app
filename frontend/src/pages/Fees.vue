@@ -13,56 +13,20 @@
                PAGE HEADER
           ================================================== -->
           <section class="page-header page-top-safe">
-
-            <div class="page-heading">
-
-              <div class="breadcrumb">
-                <span>Education</span>
-                <b>/</b>
-                <span>{{ isStudent ? 'My Fees' : 'Finance' }}</span>
-              </div>
-
-              <div class="heading-row">
-
-                <div>
-                  <h1>
-                    {{ isStudent ? 'My Fees & Payments' : 'Fees & Payments' }}
-                  </h1>
-
-                  <p v-if="isStudent">
-                    Your invoices, payments and outstanding balance.
-                  </p>
-
-                  <p v-else>
-                    Monitor student fees, collections and payment status.
-                  </p>
+            <PortalMenuButton />
+            <div class="header-copy">
+              <div class="title-row">
+                <div class="title-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                    <path d="M12 3v18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M16 7.5c0-1.93-1.79-3.5-4-3.5S8 5.57 8 7.5 9.79 11 12 11s4 1.57 4 3.5S14.21 18 12 18s-4-1.57-4-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
                 </div>
-
-
-                <button
-                  class="refresh-button"
-                  type="button"
-                  :disabled="loading"
-                  @click="loadFees"
-                >
-                  <span
-                    class="refresh-icon"
-                    :class="{ spinning: loading }"
-                  >
-                    ↻
-                  </span>
-
-                  <span>
-                    {{ loading ? 'Refreshing...' : 'Refresh Data' }}
-                  </span>
-                </button>
-
+                <h1>{{ isStudent ? 'My Fees & Payments' : 'Fees & Payments' }}</h1>
               </div>
-
-              <PortalMenuButton />
-
+              <p class="page-subtitle" v-if="isStudent">Your invoices, payments and outstanding balance.</p>
+              <p class="page-subtitle" v-else>Monitor student fees, collections and payment status.</p>
             </div>
-
           </section>
 
 
@@ -258,86 +222,33 @@
 
           <!-- =================================================
                STUDENT SUMMARY CARDS
-               Only the two figures that matter to a learner.
           ================================================== -->
           <section v-else class="summary-grid student-summary-grid">
 
-            <!-- Paid Fees -->
             <article class="summary-card paid">
-
               <div class="card-top">
-                <div class="card-icon">
-                  ✓
-                </div>
-
-                <span class="card-badge positive">
-                  Paid
-                </span>
+                <div class="card-icon">✓</div>
+                <span class="card-badge positive">Paid</span>
               </div>
-
-              <div class="card-label">
-                Paid Fees
-              </div>
-
-              <div class="card-value">
-                {{ formatCurrency(summary.total_collected) }}
-              </div>
-
-              <div class="card-description">
-                Total amount you have paid
-              </div>
-
-              <div class="card-line">
-                <span></span>
-              </div>
-
+              <div class="card-label">Total Paid</div>
+              <div class="card-value">{{ formatCurrency(summary.total_collected) }}</div>
+              <div class="card-description">Amount paid so far</div>
+              <div class="card-line"><span></span></div>
             </article>
 
-
-            <!-- Outstanding Fees -->
             <article class="summary-card outstanding">
-
               <div class="card-top">
-                <div class="card-icon">
-                  !
-                </div>
-
-                <span
-                  class="card-badge"
-                  :class="
-                    summary.total_outstanding > 0
-                      ? 'warning'
-                      : 'positive'
-                  "
-                >
-                  {{
-                    summary.total_outstanding > 0
-                      ? 'Pending'
-                      : 'Clear'
-                  }}
+                <div class="card-icon">!</div>
+                <span class="card-badge" :class="summary.total_outstanding > 0 ? 'warning' : 'positive'">
+                  {{ summary.total_outstanding > 0 ? 'Due' : 'Clear' }}
                 </span>
               </div>
-
-              <div class="card-label">
-                Outstanding Fees
-              </div>
-
-              <div class="card-value">
-                {{ formatCurrency(summary.total_outstanding) }}
-              </div>
-
+              <div class="card-label">Outstanding</div>
+              <div class="card-value">{{ formatCurrency(summary.total_outstanding) }}</div>
               <div class="card-description">
-                {{
-                  summary.total_outstanding > 0
-                    ? 'Amount still pending'
-                    : 'No pending amount'
-                }}
+                {{ summary.total_outstanding > 0 ? 'Amount still to pay' : 'No pending dues' }}
               </div>
-
-              <div class="card-line">
-                <span></span>
-              </div>
-
+              <div class="card-line"><span></span></div>
             </article>
 
           </section>
@@ -403,7 +314,7 @@
 
 
           <!-- =================================================
-               FEE ACCOUNT SUMMARY (Student only)
+               PAYMENT STATUS (Student only)
           ================================================== -->
           <section v-else class="fee-account-card">
 
@@ -415,19 +326,23 @@
 
               <div>
                 <span class="fee-account-label">
-                  FEE ACCOUNT SUMMARY
+                  PAYMENT STATUS
                 </span>
 
                 <h2>
-                  {{ formatCurrency(summary.total_collected) }}
-                  <small>paid</small>
-                  <span class="fee-account-sep">·</span>
-                  {{ formatCurrency(summary.total_outstanding) }}
-                  <small>outstanding</small>
+                  <template v-if="summary.total_outstanding > 0">
+                    {{ formatCurrency(summary.total_outstanding) }}
+                    <small>due</small>
+                  </template>
+                  <template v-else>
+                    All dues cleared
+                  </template>
                 </h2>
 
                 <p>
-                  Your fee payment status at a glance.
+                  {{ summary.total_outstanding > 0
+                    ? 'You have an outstanding balance. Pay securely online when available.'
+                    : 'Your fee payments are up to date. No outstanding balance.' }}
                 </p>
               </div>
 
@@ -441,7 +356,7 @@
                 class="fee-account-state"
               >
                 <span class="fee-account-state-dot ok"></span>
-                <span>No Outstanding Fees</span>
+                <span>No outstanding fees</span>
               </div>
 
               <div
@@ -1606,7 +1521,7 @@ export default {
   max-width: 100%;
   margin: 0;
   overflow-x: hidden;
-  background: #f5f7fb;
+  background: var(--qb-canvas, #f5f7fb);
 }
 
 :global(#app) {
@@ -1626,21 +1541,8 @@ export default {
   width: 100%;
   min-width: 0;
   overflow-x: hidden;
-
   color: var(--qb-text, #1E1B33);
-
-  background:
-    radial-gradient(
-      circle at 85% 0%,
-      rgba(69, 61, 137, 0.08),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at 10% 35%,
-      rgba(69, 61, 137, 0.045),
-      transparent 25%
-    ),
-    #f6f8fc;
+  background: transparent;
 }
 
 
@@ -1692,122 +1594,50 @@ export default {
 
 .page-header {
   margin-bottom: 22px;
-}
-
-.breadcrumb{
   display: flex;
-
-  align-items: center;
-
-  gap: 7px;
-
-  margin-bottom: 9px;
-
-  color: var(--qb-muted, #94a3b8);
-
-  font-size: 9px;
-}
-
-.breadcrumb b {
-  color: #cbd5e1;
-}
-
-.heading-row {
-  display: flex;
-
-  align-items: flex-end;
-
-  justify-content: space-between;
-
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px 14px;
   flex-wrap: wrap;
-
-  gap: 20px;
-
-  min-width: 0;
+}
+.page-header > :deep(.portal-menu-button) { flex: 0 0 auto; order: -1; }
+@media (max-width: 1023px) {
+  .page-header {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+  }
+  .page-header > :deep(.portal-menu-button) { grid-column: 1; grid-row: 1; margin-top: 2px; }
+  .page-header > .header-copy { grid-column: 2; grid-row: 1; min-width: 0; }
 }
 
-.heading-row > div:first-child {
-  flex: 1 1 auto;
-  min-width: 0;
-}
+.header-copy { flex: 1 1 180px; min-width: 0; }
+.title-row { display:flex; align-items:center; gap:12px; min-width: 0; }
+.title-icon { width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; border-radius:12px; background:var(--qb-surface-soft,#f8f5fa); color:var(--qb-primary-text,#453d89); }
 
-.heading-row h1{
+.header-copy h1 {
   margin: 0;
-
   color: var(--qb-text, #1E1B33);
-
-  font-size: 30px;
+  font-size: clamp(22px, 5vw, 30px);
   font-weight: 800;
-
   letter-spacing: -0.035em;
-
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.15;
 }
 
-.heading-row p{
-  margin:
-    7px 0 0;
-
+.page-subtitle {
+  margin: 8px 0 0;
   color: var(--qb-muted, #64748b);
-
-  font-size: 12px;
+  font-size: 13px;
+}
+@media (max-width: 768px) {
+  .title-icon { width: 40px; height: 40px; flex-basis: 40px; }
+  .header-copy h1 { font-size: 22px; }
+  .page-subtitle { font-size: 12px; }
 }
 
-.refresh-button{
-  display: flex;
 
-  align-items: center;
 
-  justify-content: center;
-
-  gap: 8px;
-
-  min-height: 40px;
-
-  padding:
-    0 15px;
-
-  border: 1px solid
-    #dbe5ef;
-
-  border-radius: 10px;
-
-  color: var(--qb-text-soft, #334155);
-
-  background: var(--qb-surface-soft, #f8f5fa);
-
-  font-size: 11px;
-  font-weight: 650;
-
-  cursor: pointer;
-
-  box-shadow:
-    0 4px 12px
-    rgba(69, 61, 137, 0.035);
-
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.refresh-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-
-  border-color: #C4B5E8;
-
-  box-shadow:
-    0 7px 18px
-    rgba(69, 61, 137, 0.08);
-}
-
-.refresh-button:disabled {
-  cursor: not-allowed;
-
-  opacity: 0.65;
-}
 
 .refresh-icon{
   font-size: 15px;
@@ -1841,7 +1671,7 @@ export default {
 
   border-radius: 13px;
 
-  background: #fff7f7;
+  background: var(--qb-danger-soft, #fff7f7);
 }
 
 .error-icon {
@@ -1861,7 +1691,7 @@ export default {
 
   font-weight: 800;
 
-  background: #fee2e2;
+  background: rgba(239,68,68,0.12);
 }
 
 .error-box strong{
@@ -1890,7 +1720,7 @@ export default {
 
   color: #991b1b;
 
-  background: #fee2e2;
+  background: rgba(239,68,68,0.12);
 
   font-size: 9px;
   font-weight: 700;
@@ -1919,18 +1749,13 @@ export default {
 
 .summary-card {
   position: relative;
-
   min-width: 0;
-
   overflow: hidden;
-
-  padding: 17px;
-
+  padding: 20px;
   border: 1px solid var(--qb-border, #e2e8f0);
-
-  border-radius: 16px;
-
+  border-radius: 18px;
   background: var(--qb-surface, #ffffff);
+  box-shadow: 0 8px 24px rgba(69, 61, 137, 0.05);
 
   box-shadow:
     0 8px 25px
@@ -2015,12 +1840,12 @@ export default {
 
 .outstanding .card-icon {
   color: #d97706;
-  background: #fef3c7;
+  background: rgba(245,158,11,0.14);
 }
 
 .paid .card-icon {
   color: #059669;
-  background: #d1fae5;
+  background: rgba(34,197,94,.12);
 }
 
 .unpaid .card-icon {
@@ -2040,12 +1865,12 @@ export default {
 
 .card-badge.positive {
   color: #047857;
-  background: #ecfdf5;
+  background: rgba(34,197,94,.12);
 }
 
 .card-badge.warning {
   color: #b45309;
-  background: #fffbeb;
+  background: rgba(245,158,11,0.08);
 }
 
 .card-label{
@@ -2328,7 +2153,7 @@ export default {
 
   border-radius: 16px;
 
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
 
   box-shadow: 0 12px 30px rgba(69, 61, 137, 0.16);
 }
@@ -2355,52 +2180,41 @@ export default {
 
   border-radius: 11px;
 
-  color: #ffffff;
-
   font-size: 16px;
   font-weight: 800;
-
-  background: rgba(255, 255, 255, 0.16);
-
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--qb-surface-soft, #f8f5fa);
+  border: 1px solid var(--qb-border, #e2e8f0);
+  color: var(--qb-primary-text, #453d89);
 }
 
 .fee-account-label {
-  color: rgba(255, 255, 255, 0.86);
-
+  color: var(--qb-muted, #64748b);
   font-size: 12px;
   font-weight: 800;
-
   letter-spacing: 0.14em;
 }
 
 .fee-account-left h2 {
   margin: 4px 0 0;
-
-  color: #ffffff;
-
-  font-size: 16px;
+  color: var(--qb-text-strong, #1e293b);
+  font-size: 18px;
   font-weight: 800;
 }
 
 .fee-account-left h2 small {
-  color: #fce7f3;
-
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
   font-weight: 600;
 }
 
 .fee-account-sep {
   margin: 0 6px;
-
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--qb-muted, #94a3b8);
 }
 
 .fee-account-left p {
   margin: 3px 0 0;
-
-  color: rgba(255, 255, 255, 0.86);
-
+  color: var(--qb-muted, #64748b);
   font-size: 13px;
 }
 
@@ -2420,10 +2234,8 @@ export default {
   display: flex;
   align-items: center;
   gap: 6px;
-
   margin-bottom: 6px;
-
-  color: #ffffff;
+  color: var(--qb-text, #334155);
   font-size: 13px;
   font-weight: 700;
 }
@@ -2439,7 +2251,7 @@ export default {
 }
 
 .fee-account-state-dot.warn {
-  background: #fcd34d;
+  background: #d97706;
 }
 
 .pay-now-btn {
@@ -2468,7 +2280,7 @@ export default {
   cursor: not-allowed;
 
   color: var(--qb-primary-text, #453D89);
-  background: #fce7f3;
+  background: rgba(200,73,154,0.12);
   box-shadow: none;
 }
 
@@ -2504,7 +2316,7 @@ export default {
   border-radius: 8px;
 
   color: #ffffff;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
 
   font-size: 12px;
   font-weight: 700;
@@ -2584,7 +2396,7 @@ export default {
 
   border-radius: 12px;
 
-  background: #fff7f7;
+  background: var(--qb-danger-soft, #fff7f7);
 }
 
 .download-alert-icon {
@@ -2601,7 +2413,7 @@ export default {
   border-radius: 8px;
 
   color: #dc2626;
-  background: #fee2e2;
+  background: rgba(239,68,68,0.12);
 
   font-size: 13px;
   font-weight: 800;
@@ -2632,7 +2444,7 @@ export default {
   border-radius: 8px;
 
   color: #991b1b;
-  background: #fee2e2;
+  background: rgba(239,68,68,0.12);
 
   font-size: 12px;
   font-weight: 700;
@@ -2650,8 +2462,7 @@ export default {
 
   padding: 17px;
 
-  border: 1px solid
-    #e3e9f1;
+  border: 1px solid var(--qb-border, #2d2938);
 
   border-radius: 16px;
 
@@ -2858,34 +2669,31 @@ export default {
 .apply-button{
   height: 40px;
 
-  border: 0;
+  border: 1px solid var(--qb-border, #dbe3ee);
 
   border-radius: 10px;
 
-  color: var(--qb-on-brand);
+  color: var(--qb-text, #334155);
 
-  background: var(--qb-brand-gradient);
+  background: var(--qb-surface, #ffffff);
 
   font-size: 10px;
   font-weight: 700;
 
   cursor: pointer;
 
-  box-shadow:
-    0 7px 16px
-    rgba(69, 61, 137, 0.17);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 
   transition:
     transform 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .apply-button:hover {
   transform: translateY(-1px);
-
-  box-shadow:
-    0 10px 20px
-    rgba(69, 61, 137, 0.22);
+  background: var(--qb-surface-soft, #f8fafc);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
 }
 
 
@@ -2900,8 +2708,7 @@ export default {
 
   overflow: hidden;
 
-  border: 1px solid
-    #e3e9f1;
+  border: 1px solid var(--qb-border, #2d2938);
 
   border-radius: 16px;
 
@@ -2924,8 +2731,7 @@ export default {
   padding:
     18px 19px;
 
-  border-bottom: 1px solid
-    var(--qb-border, #eef2f7);
+  border-bottom: 1px solid var(--qb-border, #eef2f7);
 }
 
 .section-eyebrow{
@@ -2960,8 +2766,7 @@ export default {
   padding:
     7px 10px;
 
-  border: 1px solid
-    #e5eaf1;
+  border: 1px solid var(--qb-border, #2d2938);
 
   border-radius: 9px;
 
@@ -3075,7 +2880,7 @@ export default {
 }
 
 .payments-table tbody tr:hover {
-  background: #f8fbff;
+  background: var(--qb-surface-soft, #f8fbff);
 }
 
 .student-cell {
@@ -3224,17 +3029,17 @@ export default {
 .status-paid {
   color: #047857;
 
-  background: #ecfdf5;
+  background: rgba(34,197,94,.12);
 }
 
 .status-paid > span {
-  background: #10b981;
+  background: #34d399;
 }
 
 .status-unpaid {
   color: #b45309;
 
-  background: #fffbeb;
+  background: rgba(245,158,11,0.08);
 }
 
 .status-unpaid > span {
@@ -3244,11 +3049,11 @@ export default {
 .status-partial {
   color: #1d4ed8;
 
-  background: #eff6ff;
+  background: rgba(59,130,246,.12);
 }
 
 .status-partial > span {
-  background: #3b82f6;
+  background: #60a5fa;
 }
 
 .date-value{
@@ -3564,11 +3369,7 @@ export default {
     font-size: 9px;
   }
 
-  .refresh-button {
-    width: 100%;
-  }
-
-  .summary-card {
+.summary-card {
     padding: 13px;
     border-radius: 14px;
   }
@@ -3677,9 +3478,9 @@ export default {
   .payment-card {
     width: 100%;
     padding: 13px;
-    border: 1px solid #e7edf4;
+    border: 1px solid var(--qb-border, #e7edf4);
     border-radius: 13px;
-    background: linear-gradient( 180deg, #ffffff, #fbfdff );
+    background: var(--qb-surface, #ffffff);
     box-shadow: 0 5px 15px rgba(69, 61, 137, 0.04);
   }
 
@@ -3802,20 +3603,19 @@ export default {
     width: 100%;
     margin-top: 10px;
     padding: 9px 12px;
-    border: 0;
+    border: 1px solid var(--qb-border, #e2e8f0);
     border-radius: 9px;
-    color: #ffffff;
-    background: linear-gradient(105deg, #453D89, #C8499A);
+    color: var(--qb-text-soft, #475569);
+    background: var(--qb-surface, #ffffff);
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(69, 61, 137, 0.18);
+    box-shadow: none;
   }
 
   .mobile-invoice-download-btn:disabled {
     cursor: not-allowed;
-    color: #ffffff;
-    background: rgba(148, 163, 184, 0.35);
+    opacity: 0.6;
     box-shadow: none;
   }
 
@@ -4062,5 +3862,153 @@ export default {
 
   font-size: 13px;
 }
+
+
+/* =========================
+   Modern refresh / dark theme
+========================= */
+.summary-grid { gap: 16px; margin-bottom: 18px; }
+.summary-card .card-value { font-size: 28px; letter-spacing: -0.02em; color: var(--qb-text-strong, #1e293b) !important; }
+.summary-card .card-label { font-size: 12px; font-weight: 700; color: var(--qb-muted, #64748b) !important; }
+.summary-card .card-description { font-size: 12px; color: var(--qb-muted, #64748b) !important; }
+.summary-card .card-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display:flex; align-items:center; justify-content:center;
+  font-weight: 800;
+}
+.summary-card.collected .card-icon,
+.summary-card.paid .card-icon { background: rgba(34,197,94,.12); color: #16a34a; }
+.summary-card.outstanding .card-icon,
+.summary-card.unpaid .card-icon { background: rgba(245,158,11,.14); color: #d97706; }
+.card-badge { font-size: 11px; padding: 6px 10px; border-radius: 999px; }
+.card-badge.positive { background: rgba(34,197,94,.12); color: #16a34a; }
+.card-badge.warning { background: rgba(245,158,11,.14); color: #d97706; }
+.card-line { display:none; }
+
+.overview-card, .fee-account-card, .filter-card, .table-card {
+  border: 1px solid var(--qb-border, #e2e8f0);
+  background: var(--qb-surface, #fff);
+  box-shadow: 0 8px 24px rgba(69, 61, 137, 0.05);
+  border-radius: 18px;
+}
+.overview-card, .fee-account-card { padding: 20px 22px; margin-bottom: 18px; }
+.fee-account-left h2, .overview-left h2 { color: var(--qb-text-strong, #1e293b); }
+.fee-account-left p, .overview-left p, .fee-account-label, .overview-label { color: var(--qb-muted, #64748b); }
+.fee-account-icon, .overview-icon {
+  background: var(--qb-surface-soft, #f8f5fa);
+  color: var(--qb-primary-text, #453d89);
+}
+.pay-now-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
+  color: #fff;
+}
+.pay-now-btn:disabled { opacity: .55; cursor: not-allowed; }
+.fee-account-state { color: var(--qb-text, #334155); }
+
+.filter-card { padding: 20px; margin-bottom: 18px; }
+.filter-title h2, .table-title h2 { color: var(--qb-text-strong, #1e293b); }
+.filter-title p, .table-title p { color: var(--qb-muted, #64748b); }
+.search-box, .filter-select select {
+  background: var(--qb-surface, #fff);
+  color: var(--qb-text, #1e293b);
+  border: 1px solid var(--qb-border, #e2e8f0);
+}
+.search-box input {
+  background: transparent;
+  color: var(--qb-text, #1e293b);
+}
+.result-count, .record-count {
+  background: var(--qb-surface-soft, #f8f5fa);
+  color: var(--qb-primary-text, #453d89);
+  border: 1px solid var(--qb-border, #e2e8f0);
+}
+
+.table-card { padding: 0; overflow: hidden; }
+.table-header { padding: 20px 22px; border-bottom: 1px solid var(--qb-border, #e2e8f0); }
+.table-scroll { overflow-x: auto; }
+.payments-table { width: 100%; border-collapse: collapse; min-width: 980px; }
+.payments-table th {
+  background: var(--qb-surface-soft, #f8f5fa);
+  color: var(--qb-muted, #64748b);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--qb-border, #e2e8f0);
+  text-align: left;
+  white-space: nowrap;
+}
+.payments-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--qb-border-light, #f1f5f9);
+  color: var(--qb-text, #334155);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.payments-table tbody tr:hover { background: var(--qb-surface-soft, #f8f5fa); }
+.invoice-number, .fee-type, .amount { color: var(--qb-text-strong, #1e293b); font-weight: 700; }
+.paid-amount { color: #16a34a; font-weight: 600; }
+.outstanding-amount.pending { color: #d97706; font-weight: 700; }
+.date-value, .payment-count, .actions-hint { color: var(--qb-muted, #64748b); }
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.status-pill span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status-pill.paid, .status-pill.status-paid, .status-paid { background: rgba(34,197,94,.12) !important; color: #16a34a !important; }
+.status-pill.partial, .status-pill.status-partial, .status-partial { background: rgba(245,158,11,.14) !important; color: #d97706 !important; }
+.status-pill.unpaid, .status-pill.status-unpaid, .status-unpaid { background: rgba(245,158,11,.14) !important; color: #d97706 !important; }
+.status-pill.overdue { background: rgba(239,68,68,.12) !important; color: #dc2626 !important; }
+.status-pill.draft { background: var(--qb-surface-soft, #f1f5f9) !important; color: var(--qb-muted, #64748b) !important; border-color: var(--qb-border, #e2e8f0); }
+
+.invoice-download-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-radius: 10px;
+  border: 1px solid var(--qb-border, #e2e8f0);
+  background: var(--qb-surface, #fff);
+  color: var(--qb-primary-text, #453d89);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.invoice-download-btn:hover:not(:disabled) { background: var(--qb-surface-soft, #f8f5fa); }
+.invoice-download-btn:disabled { opacity: .6; cursor: not-allowed; }
+.download-icon { width: 16px; height: 16px; }
+
+.empty-state h3 { color: var(--qb-text-strong, #1e293b); }
+.empty-state p { color: var(--qb-muted, #64748b); }
+.mobile-student-card { background: var(--qb-surface, #fff); border: 1px solid var(--qb-border, #e2e8f0); }
+.mobile-card-label { color: var(--qb-muted, #64748b); }
+.mobile-card-value { color: var(--qb-text-strong, #1e293b); }
+
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .overview-card,
+html[data-theme="dark"] .fee-account-card,
+html[data-theme="dark"] .filter-card,
+html[data-theme="dark"] .table-card,
+html[data-theme="dark"] .payments-section,
+html[data-theme="dark"] .payment-card,
+html[data-theme="dark"] .mobile-student-card {
+  box-shadow: none;
+  border-color: var(--qb-border, #2d2938);
+  background: var(--qb-surface, #17151f);
+}
+html[data-theme="dark"] .payments-section {
+  border: 1px solid var(--qb-border, #2d2938);
+}
+html[data-theme="dark"] .payments-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+html[data-theme="dark"] .invoice-download-btn { background: var(--qb-surface-soft, #1b1826); }
+
+
+.fee-account-stats { display:flex; gap:18px; flex-wrap:wrap; margin-top:16px; }
+.fee-account-stat { min-width: 120px; }
+.fee-account-stat span { display:block; font-size:11px; font-weight:700; color: var(--qb-muted,#64748b); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em; }
+.fee-account-stat strong { display:block; font-size:18px; font-weight:800; color: var(--qb-text-strong,#1e293b); }
+@media (max-width: 680px) { .fee-account-stats { gap:12px; } .fee-account-stat { min-width: 100px; } }
 
 </style>

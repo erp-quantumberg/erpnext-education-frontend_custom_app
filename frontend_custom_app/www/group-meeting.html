@@ -39,6 +39,14 @@
    .gm-countdown { font-size: 22px; }
    .gm-error { top: 64px; left: 8px; right: 8px; font-size: 12px; }
   }
+  .gm-confirm { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(31,37,69,0.28); z-index: 50; }
+  .gm-confirm.open { display: flex; }
+  .gm-confirm-card { width: min(100%, 420px); background: #fff; border: 1px solid #e6e8f2; border-radius: 18px; box-shadow: 0 18px 40px rgba(31,37,69,0.16); padding: 20px; color: #1f2545; }
+  .gm-confirm-card h3 { margin: 0; font-size: 20px; }
+  .gm-confirm-card p { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #5f6682; }
+  .gm-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .gm-confirm-btn { min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #d8dbea; background: #fff; color: #4f5672; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .gm-confirm-btn-danger { border-color: #e8c8d5; background: #fff7fa; color: #a63a5f; }
  </style>
   <div class="gm-error" id="gm-error" role="alert"></div>
   <header class="gm-header" id="gm-header">
@@ -53,6 +61,16 @@
   <section class="gm-state" id="gm-state"><div class="gm-panel"><div class="gm-spinner"></div><p>Loading meeting...</p></div></section>
   <section class="gm-stage" id="gm-stage"></section>
  </main>
+ <div class="gm-confirm" id="gm-confirm" aria-hidden="true">
+  <div class="gm-confirm-card" role="dialog" aria-modal="true" aria-labelledby="gm-confirm-title">
+   <h3 id="gm-confirm-title">Cancel meeting?</h3>
+   <p id="gm-confirm-message">Members will see it as cancelled.</p>
+   <div class="gm-confirm-actions">
+    <button type="button" class="gm-confirm-btn" id="gm-confirm-keep">Keep meeting</button>
+    <button type="button" class="gm-confirm-btn gm-confirm-btn-danger" id="gm-confirm-do">Cancel meeting</button>
+   </div>
+  </div>
+ </div>
 </div>
 <script>
 (function () {
@@ -64,6 +82,12 @@
  var typeNode = document.getElementById('gm-type');
   var actionsNode = document.getElementById('gm-actions');
   var errorNode = document.getElementById('gm-error');
+  var confirmNode = document.getElementById('gm-confirm');
+  var confirmTitleNode = document.getElementById('gm-confirm-title');
+  var confirmMessageNode = document.getElementById('gm-confirm-message');
+  var confirmKeepNode = document.getElementById('gm-confirm-keep');
+  var confirmDoNode = document.getElementById('gm-confirm-do');
+  var confirmAction = null;
   var params = new URLSearchParams(window.location.search);
  var meetingId = params.get('meeting') || '';
  var portalMode = params.get('portal') === '1' || document.referrer.indexOf('student-portal') >= 0 || window.location.pathname.indexOf('student-portal') >= 0;
@@ -272,10 +296,59 @@
   }
   actionsNode.innerHTML = html;
  }
+  function openConfirm(title, message, action) {
+   confirmAction = action || null;
+   if (confirmTitleNode) {
+    confirmTitleNode.textContent = title || 'Are you sure?';
+   }
+   if (confirmMessageNode) {
+    confirmMessageNode.textContent = message || '';
+   }
+   if (confirmNode) {
+    confirmNode.classList.add('open');
+    confirmNode.setAttribute('aria-hidden', 'false');
+   }
+  }
+  function closeConfirm() {
+   confirmAction = null;
+   if (confirmNode) {
+    confirmNode.classList.remove('open');
+    confirmNode.setAttribute('aria-hidden', 'true');
+   }
+  }
+  if (confirmKeepNode) {
+   confirmKeepNode.onclick = function (event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (event && event.stopPropagation) event.stopPropagation();
+    closeConfirm();
+   };
+  }
+  if (confirmDoNode) {
+   confirmDoNode.onclick = function (event) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (event && event.stopPropagation) event.stopPropagation();
+    var action = confirmAction;
+    closeConfirm();
+    if (action) {
+     action();
+    }
+   };
+  }
+  if (confirmNode) {
+   confirmNode.addEventListener('click', function (event) {
+    if (event && event.target === confirmNode) {
+     closeConfirm();
+    }
+   });
+  }
   function bindAction(id, handler) {
    var node = document.getElementById(id);
    if (node) {
-    node.onclick = handler;
+    node.onclick = function (event) {
+     if (event && event.preventDefault) event.preventDefault();
+     if (event && event.stopPropagation) event.stopPropagation();
+     handler(event);
+    };
    }
   }
   function setLiveHeader(info) {
@@ -679,30 +752,36 @@
     if (actionTaken || pendingAction || finalState) {
      return;
     }
-    if (!window.confirm('Cancel this meeting? Members will be notified.')) {
-     return;
-    }
-    actionTaken = true;
-    pendingAction = 'cancel';
-    clearError();
-    clearCountdown();
-    stopStatusCheck();
-    stopStageGuard();
-    apiCall('cancel_meeting', { meeting: meetingId, origin: pageOriginId }, function (info) {
-     actionTaken = false;
-     pendingAction = '';
-     currentInfo = currentInfo || {};
-     currentInfo.status = 'Cancelled';
-     currentInfo.state = 'cancelled';
-     currentInfo.cancelled_by_name = info && info.cancelled_by_name ? info.cancelled_by_name : currentInfo.display_name;
-     disposeJitsi();
-     pageState = 'cancelled';
-     showCancelledByOther(currentInfo.cancelled_by_name, currentInfo);
-    }, function (message) {
-     actionTaken = false;
-     pendingAction = '';
-     setError(message);
-     render(currentInfo);
+    var title = (currentInfo && currentInfo.title) ? String(currentInfo.title) : 'this meeting';
+    openConfirm('Cancel meeting?', 'Cancel "' + title + '"? Members will see it as cancelled.', function () {
+     if (actionTaken || pendingAction || finalState) {
+      return;
+     }
+     actionTaken = true;
+     pendingAction = 'cancel';
+     clearError();
+     clearCountdown();
+     stopStatusCheck();
+     stopStageGuard();
+     apiCall('cancel_meeting', { meeting: meetingId, origin: pageOriginId }, function (info) {
+      actionTaken = false;
+      pendingAction = '';
+      currentInfo = currentInfo || {};
+      currentInfo.status = 'Cancelled';
+      currentInfo.state = 'cancelled';
+      currentInfo.can_join = false;
+      currentInfo.can_end = false;
+      currentInfo.can_cancel = false;
+      currentInfo.cancelled_by_name = info && info.cancelled_by_name ? info.cancelled_by_name : currentInfo.display_name;
+      disposeJitsi();
+      pageState = 'cancelled';
+      showCancelledByOther(currentInfo.cancelled_by_name, currentInfo);
+     }, function (message) {
+      actionTaken = false;
+      pendingAction = '';
+      setError(message);
+      render(currentInfo);
+     });
     });
    }
    function showLive(info, reason) {

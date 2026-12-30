@@ -11,7 +11,7 @@
     --qb-magenta: #b83c91;
     --qb-magenta-light: #c8499a;
     --qb-accent: #d85ba8;
-    --qb-brand-gradient: linear-gradient(105deg, #453d89, #c8499a);
+    --qb-brand-gradient: linear-gradient(105deg, #453D89, #C8499A);
     --qb-background: #ffffff;
     --qb-canvas: #f7f9fc;
     --qb-surface: #ffffff;
@@ -35,20 +35,20 @@
     --qb-selection-bg: rgba(69, 61, 137, 0.18);
     --qb-selection-text: #251032;
     --qb-focus-ring: 0 0 0 3px rgba(124, 110, 230, 0.28);
-    --qb-brand-violet: #7c6ee6;
-    --qb-brand-mid: #7b4fa5;
-    --qb-sparkline-color: #7c6ee6;
-    --qb-sparkline-color-alt: #7b4fa5;
-    --qb-bubble-own-gradient: linear-gradient(120deg, #453d89, #7b4fa5 55%, #c8499a);
+    --qb-brand-violet: #c8499a;
+    --qb-brand-mid: #9a4f8a;
+    --qb-sparkline-color: #64748b;
+    --qb-sparkline-color-alt: #475569;
+    --qb-bubble-own-gradient: linear-gradient(180deg, #ffffff, #f8fafc);
     --qb-bubble-gradient: var(--qb-bubble-own-gradient);
-    --qb-bubble-text: #ffffff;
-    --qb-bubble-text-muted: rgba(255, 255, 255, 0.9);
-    --qb-bubble-border: rgba(255, 255, 255, 0.28);
-    --qb-bubble-card-bg: rgba(255, 255, 255, 0.14);
-    --qb-bubble-card-border: rgba(255, 255, 255, 0.28);
-    --qb-bubble-btn-bg: rgba(255, 255, 255, 0.16);
-    --qb-bubble-btn-border: rgba(255, 255, 255, 0.5);
-    --qb-bubble-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 9px 22px rgba(200, 73, 154, 0.24);
+    --qb-bubble-text: #1f2937;
+    --qb-bubble-text-muted: #64748b;
+    --qb-bubble-border: #e2e8f0;
+    --qb-bubble-card-bg: #f8fafc;
+    --qb-bubble-card-border: #e2e8f0;
+    --qb-bubble-btn-bg: #ffffff;
+    --qb-bubble-btn-border: #cbd5e1;
+    --qb-bubble-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     --qb-illustration-fill: #F3EFFB;
     --qb-illustration-stroke: #DCD3F5;
     --qb-illustration-accent: #F7D9EC;
@@ -188,7 +188,7 @@ body,
 .content,
 .content-container,
 .content-wrap {
-    background-color: var(--qb-background);
+    background-color: transparent;
     color: var(--qb-text);
 }
 
@@ -294,6 +294,7 @@ html[data-app-mode="desk"] #app {
     scroll-behavior: smooth;
     scrollbar-width: thin;
     scrollbar-color: var(--qb-scrollbar-thumb) var(--qb-scrollbar-track);
+    background: var(--qb-canvas, #f7f9fc);
 }
 
 .portal-content::-webkit-scrollbar {
@@ -459,6 +460,466 @@ html[data-app-mode="desk"] #app {
     }
 }
 
+/* Native-style mobile app shell: one shared compact header + floating bottom bar */
+.mobile-dashboard-greeting { display: none; }
+.mobile-leave-cta { display: none !important; }
+@media (max-width: 1023px) {
+    body.has-mobile-app-shell .portal-menu-button,
+    body.has-mobile-app-shell .sidebar-theme-toggle {
+        display: none !important;
+    }
+
+    body.has-mobile-app-shell .mobile-dashboard-greeting {
+        display: block;
+        margin: 0 0 14px;
+        padding: 16px 16px;
+        border-radius: 18px;
+        background: var(--qb-surface, #ffffff);
+        color: var(--qb-text-strong, #251032);
+        border: 1px solid var(--qb-border, #e7ddf0);
+        box-shadow: 0 8px 24px rgba(69, 61, 137, 0.06);
+    }
+    body.has-mobile-app-shell .mobile-dashboard-greeting-line {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        word-break: break-word;
+        color: var(--qb-text-strong, #251032);
+    }
+    body.has-mobile-app-shell .mobile-dashboard-greeting-meta {
+        margin: 6px 0 0;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--qb-muted, #75657d);
+        white-space: normal;
+        overflow: visible;
+    }
+
+    /* Shared header replaces per-page title icons, descriptions and dashboard hero */
+    body.has-mobile-app-shell .student-hero,
+    body.has-mobile-app-shell .page-header .title-row,
+    body.has-mobile-app-shell .page-header .title-icon,
+    body.has-mobile-app-shell .page-header .page-subtitle,
+    body.has-mobile-app-shell .page-header > .header-copy,
+    body.has-mobile-app-shell .page-header > .header-left,
+    body.has-mobile-app-shell .groups-head-row .groups-title {
+        display: none !important;
+    }
+
+    body.has-mobile-app-shell .groups-head-row .groups-add {
+        margin-left: auto;
+    }
+
+    body.has-mobile-app-shell .page-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    body.has-mobile-app-shell .page-header .header-actions {
+        grid-column: auto !important;
+        width: auto !important;
+        margin-left: auto !important;
+    }
+
+    body.has-mobile-app-shell .portal-content:not(.portal-content-fixed) .portal-content-inner {
+        padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* Compact, consistent cards on academic pages */
+    body.has-mobile-app-shell .content-container {
+        padding-top: 0 !important;
+    }
+
+    body.has-mobile-app-shell .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin-bottom: 12px !important;
+    }
+
+    body.has-mobile-app-shell .summary-card {
+        padding: 12px 14px !important;
+        min-height: 0 !important;
+        border-radius: 14px !important;
+        gap: 4px !important;
+    }
+
+    body.has-mobile-app-shell .summary-label,
+    body.has-mobile-app-shell .summary-card .card-label {
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+    }
+    body.has-mobile-app-shell .summary-value,
+    body.has-mobile-app-shell .summary-card .card-value {
+        font-size: 22px !important;
+        line-height: 1.1 !important;
+        word-break: break-word;
+    }
+    body.has-mobile-app-shell .summary-hint,
+    body.has-mobile-app-shell .summary-note,
+    body.has-mobile-app-shell .summary-card .card-description {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+    }
+    body.has-mobile-app-shell .eyebrow {
+        font-size: 10px !important;
+        letter-spacing: 0.06em !important;
+    }
+    body.has-mobile-app-shell .panel-header h2 {
+        font-size: 18px !important;
+        line-height: 1.25 !important;
+    }
+    body.has-mobile-app-shell .panel-header p {
+        font-size: 12px !important;
+        line-height: 1.45 !important;
+    }
+
+    /* Messages list uses the shared header + bottom bar; open chat keeps its own header */
+    body.has-mobile-app-shell .messages-body {
+        padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    body.has-mobile-app-shell .messages-shell {
+        max-width: none !important;
+        border-radius: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    body.has-mobile-app-shell .groups-panel {
+        background: transparent !important;
+        border: 0 !important;
+    }
+    body.has-mobile-app-shell .groups-head {
+        padding: 8px 12px 10px !important;
+        border-bottom: 0 !important;
+        background: transparent !important;
+    }
+    body.has-mobile-app-shell .group-list {
+        background: transparent !important;
+    }
+    body.has-mobile-app-shell .group-row {
+        background: transparent !important;
+        border-bottom: 1px solid var(--qb-border-light, #efeaf2) !important;
+    }
+    body.has-mobile-app-shell .group-row:last-child {
+        border-bottom: 0 !important;
+    }
+    body.has-mobile-app-shell .archived-row {
+        border-bottom: 1px solid var(--qb-border-light, #efeaf2) !important;
+        background: transparent !important;
+    }
+
+    body.has-mobile-app-shell.messages-chat-open .messages-body {
+        padding-top: env(safe-area-inset-top, 0px) !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
+
+    body.has-mobile-app-shell.messages-chat-open .chat-header .back-btn {
+        background: var(--qb-brand-gradient) !important;
+        border-color: transparent !important;
+        color: #ffffff !important;
+    }
+
+    /* Ask a Doubt: full-height chat, compact header, composer above the bottom bar */
+    body.has-mobile-app-shell .portal-content.portal-content-fixed {
+        overflow: hidden !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page {
+        /* Fixed route: portal inner has no padding. Reserve space for fixed top header + floating bottom bar. */
+        padding: calc(60px + env(safe-area-inset-top, 0px)) 8px calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .main-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+        overflow: hidden !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .page-header,
+    body.has-mobile-app-shell .doubt-page .side-panel,
+    body.has-mobile-app-shell .doubt-page .bot-card,
+    body.has-mobile-app-shell .doubt-page .bot-gif,
+    body.has-mobile-app-shell .doubt-page .header-bot,
+    body.has-mobile-app-shell .doubt-page .composer-actions,
+    body.has-mobile-app-shell .doubt-page .hint {
+        display: none !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .ask-shell {
+        --outer-radius: 18px;
+        height: 100%;
+        min-height: 0;
+        display: flex !important;
+        flex-direction: column !important;
+        border: 1px solid var(--qb-border, #e7ddf0);
+        border-radius: 18px;
+        clip-path: none !important;
+        -webkit-clip-path: none !important;
+        background: var(--qb-surface, #ffffff);
+        overflow: hidden !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .layout {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto;
+        min-height: 0;
+        grid-template-columns: 1fr !important;
+        overflow: hidden !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .chat-card {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .chat-head {
+        flex: 0 0 auto;
+        padding: 10px 12px !important;
+        min-height: 48px;
+        background: var(--qb-surface, #ffffff);
+        position: relative;
+        z-index: 2;
+    }
+
+    body.has-mobile-app-shell .doubt-page .tutor-avatar {
+        display: none !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .chat-mascot {
+        display: block;
+        width: 34px;
+        height: 38px;
+        object-fit: contain;
+        flex: 0 0 auto;
+    }
+
+    body.has-mobile-app-shell .doubt-page .messages {
+        flex: 1 1 auto;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding: 12px 10px 10px !important;
+    }
+
+    body.has-mobile-app-shell .doubt-page .empty-state {
+        padding: 0 !important;
+    }
+    body.has-mobile-app-shell .doubt-page .empty-hero {
+        display: flex !important;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        margin: 0 0 8px;
+    }
+    body.has-mobile-app-shell .doubt-page .empty-illust {
+        display: flex !important;
+        flex: 0 0 56px;
+        width: 56px;
+        height: 64px;
+        padding: 3px;
+    }
+    body.has-mobile-app-shell .doubt-page .empty-bot {
+        display: block !important;
+        max-width: 50px;
+        max-height: 58px;
+    }
+    body.has-mobile-app-shell .doubt-page .empty-copy h3 {
+        font-size: 16px;
+        line-height: 1.2;
+        margin-bottom: 2px;
+    }
+    body.has-mobile-app-shell .doubt-page .empty-copy p:last-child {
+        font-size: 11px;
+        line-height: 1.4;
+        margin: 0;
+    }
+    body.has-mobile-app-shell .doubt-page .suggestions-label {
+        margin: 0 0 6px !important;
+        font-size: 10px !important;
+    }
+    body.has-mobile-app-shell .doubt-page .suggestions {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+    body.has-mobile-app-shell .doubt-page .suggestion {
+        padding: 8px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        line-height: 1.3;
+        min-height: 40px;
+        gap: 6px;
+        position: relative;
+        z-index: 1;
+        pointer-events: auto;
+    }
+
+    body.has-mobile-app-shell .doubt-page .composer {
+        position: static !important;
+        flex: 0 0 auto;
+        margin: 0 !important;
+        padding: 10px 10px 10px !important;
+        border: 0 !important;
+        border-top: 1px solid var(--qb-border, #e7ddf0) !important;
+        border-radius: 0 !important;
+        background: var(--qb-surface, #ffffff);
+        box-shadow: none !important;
+        z-index: 2;
+    }
+
+    /* Attendance: Apply for Leave as bottom sheet on mobile */
+    .mobile-leave-cta { display: none !important; }
+    body.has-mobile-app-shell .mobile-leave-cta {
+        display: flex !important;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 50px;
+        margin: 2px 0 14px;
+        padding: 0 18px;
+        border: 1px solid var(--qb-border, #e7ddf0);
+        border-radius: 16px;
+        background: var(--qb-surface, #ffffff);
+        color: var(--qb-text-strong, #251032);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(69, 61, 137, 0.06);
+    }
+    body.has-mobile-app-shell .mobile-leave-cta-icon {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 34px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--qb-primary, #453d89) 10%, transparent);
+        color: var(--qb-primary-text, #453d89);
+    }
+    body.has-mobile-app-shell .mobile-leave-cta-icon svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+    }
+    body.has-mobile-app-shell .page-header .header-actions .leave-action,
+    body.has-mobile-app-shell .leave-panel .panel-header .leave-action {
+        display: none !important;
+    }
+    body.has-mobile-app-shell .modal-backdrop {
+        z-index: 9500 !important;
+        align-items: flex-end !important;
+        padding: 12px 10px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+        background: rgba(20, 18, 32, 0.38) !important;
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+    }
+    body.has-mobile-app-shell .modal-card {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: min(72vh, 720px) !important;
+        border-radius: 24px 24px 20px 20px !important;
+        overflow: hidden !important;
+        box-shadow: 0 -8px 40px rgba(15, 23, 42, 0.2) !important;
+    }
+    body.has-mobile-app-shell .modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--qb-surface, #ffffff);
+        padding: 16px 18px 12px !important;
+    }
+    body.has-mobile-app-shell .modal-header::before {
+        content: '';
+        display: block;
+        width: 42px;
+        height: 4px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        background: var(--qb-border, #d8d1e3);
+    }
+    body.has-mobile-app-shell .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 14px 18px !important;
+    }
+    body.has-mobile-app-shell .modal-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 10px;
+        background: var(--qb-surface, #ffffff);
+        padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.has-mobile-app-shell .modal-footer .action-button {
+        width: 100%;
+        min-height: 48px;
+        height: 48px;
+        border-radius: 14px;
+        justify-content: center;
+    }
+    body.has-mobile-app-shell .modal-footer .leave-action {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    /* Calendar day details: centered popup */
+    body.has-mobile-app-shell .calendar-modal-backdrop {
+        z-index: 9500 !important;
+        display: grid !important;
+        place-items: center !important;
+        align-items: center !important;
+        padding: 16px !important;
+        background: rgba(20, 18, 32, 0.42) !important;
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+    }
+    body.has-mobile-app-shell .calendar-details-dialog {
+        width: min(560px, 100%) !important;
+        max-height: min(72vh, 680px) !important;
+        overflow-y: auto !important;
+        border-radius: 20px !important;
+        margin: 0 !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -509,4 +970,44 @@ html[data-embedded-dashboard="1"] .portal-content-embedded .portal-content-inner
     html.qb-theme-syncing .portal-content {
         transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
     }
+}
+
+
+/* Hide frontend assistant bot/widget in student portal by default */
+body.student-portal .frappe-assistant-widget,
+body.student-portal .assistant-widget,
+body.student-portal #frappe-assistant,
+body.student-portal .chatbot-widget,
+body.student-portal .frontend-assistant-bot,
+body.student-portal [data-assistant-widget],
+body.student-portal .ai-assistant-fab,
+body.student-portal .assistant-fab,
+body.student-portal .qagent-web-widget,
+body.student-portal .qagent-web-launcher,
+body.student-portal .qagent-launcher,
+body.student-portal [class^="qagent-"],
+body.student-portal [class*=" qagent-"] {
+  display: none !important;
+}
+
+/* Student portal mobile polish */
+@media (max-width: 768px) {
+  .portal-content-inner { padding: 14px 12px 28px !important; }
+  .portal-content { background: var(--qb-canvas, #f7f9fc); }
+  .page-header h1 { font-size: 24px !important; line-height: 1.15; letter-spacing: -0.02em; }
+  .page-subtitle, .page-header p { font-size: 13px !important; line-height: 1.5; }
+  .summary-grid { gap: 12px !important; }
+  .summary-card, .panel, .filter-panel, .overview-card, .fee-account-card, .filter-card, .payments-section, .table-card {
+    border-radius: 16px !important;
+  }
+  .summary-card { padding: 16px !important; }
+  .card-value, .summary-value { font-size: 24px !important; }
+  .title-icon { width: 40px !important; height: 40px !important; flex-basis: 40px !important; border-radius: 12px !important; }
+  .title-row { gap: 10px !important; }
+}
+@media (max-width: 480px) {
+  .portal-content-inner { padding: 12px 10px 24px !important; }
+  .page-header h1 { font-size: 22px !important; }
+  .summary-card { padding: 14px !important; }
+  .card-value, .summary-value { font-size: 22px !important; }
 }

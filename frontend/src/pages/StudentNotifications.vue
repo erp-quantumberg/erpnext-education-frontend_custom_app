@@ -2,10 +2,18 @@
   <div class="student-notifications-page">
     <main class="main-content">
       <header class="page-header page-top-safe">
-        <div>
-          <div class="breadcrumb">Education <span>/</span> Notifications</div>
-          <h1>Notifications</h1>
-          <p>Updates about your classes, attendance, fees, leave and grades.</p>
+        <PortalMenuButton />
+        <div class="header-copy">
+          <div class="title-row">
+            <div class="title-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <path d="M12 4a4 4 0 0 0-4 4v2.5l-1.5 2.5h11L16 10.5V8a4 4 0 0 0-4-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M9.5 17a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h1>Notifications</h1>
+          </div>
+          <p class="page-subtitle">Updates about your classes, attendance, fees, leave and grades.</p>
         </div>
         <div class="header-actions">
           <button
@@ -17,17 +25,8 @@
           >
             {{ markingAll ? 'Updating...' : 'Mark all as read' }}
           </button>
-          <button
-            class="refresh-button"
-            type="button"
-            :disabled="loading"
-            @click="loadNotifications"
-          >
-            <span :class="{ spinning: loading }" aria-hidden="true">↻</span>
-            {{ loading ? 'Refreshing...' : 'Refresh' }}
-          </button>
+
         </div>
-        <PortalMenuButton />
       </header>
 
       <div v-if="error" class="error-box" role="alert">
@@ -198,23 +197,46 @@ onMounted(loadNotifications)
 
 .page-header {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  justify-content: flex-start;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 14px 24px;
   margin-bottom: 28px;
   min-width: 0;
 }
 
-.page-header > div:first-child {
-  flex: 1 1 auto;
+.page-header .header-copy {
+  flex: 1 1 180px;
   min-width: 0;
 }
-
-h1 {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.page-header .title-row { display:flex; align-items:center; gap:12px; min-width:0; }
+.page-header .title-icon { width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; border-radius:12px; background:var(--qb-surface-soft,#f8f5fa); color:var(--qb-primary-text,#453d89); }
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--qb-text-strong, #1e1b33);
+}
+.page-header .page-subtitle { margin: 8px 0 0; max-width: 680px; color: var(--qb-muted, #64748b); font-size: 14px; line-height: 1.5; }
+.page-header > :deep(.portal-menu-button) { flex: 0 0 auto; order: -1; }
+.page-header .header-actions { margin-left: auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+@media (max-width: 1023px) {
+  .page-header {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+  }
+  .page-header > :deep(.portal-menu-button) { grid-column: 1; grid-row: 1; margin-top: 2px; }
+  .page-header > .header-copy { grid-column: 2; grid-row: 1; min-width: 0; }
+  .page-header .header-actions { grid-column: 1 / -1; width: 100%; margin-left: 0; }
+}
+@media (max-width: 768px) {
+  .page-header .title-icon { width: 40px; height: 40px; flex-basis: 40px; }
+  .page-header h1 { font-size: 22px; white-space: normal; }
+  .page-header .page-subtitle { margin-left: 0; font-size: 13px; }
 }
 
 .breadcrumb {
@@ -255,7 +277,6 @@ h1 {
   min-width: 0;
 }
 
-.refresh-button,
 .mark-all-button,
 .read-button,
 .error-box button {
@@ -271,14 +292,10 @@ h1 {
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.refresh-button:hover:not(:disabled),
 .read-button:hover:not(:disabled),
 .error-box button:hover:not(:disabled) { background: var(--qb-surface-soft, #faf8fc); border-color: var(--qb-border-accent, #d8cef4); }
 
-.refresh-button span {
-  display: inline-block;
-  margin-right: 5px;
-}
+
 
 .mark-all-button {
   color: #4a4bd0;
@@ -529,6 +546,29 @@ button:disabled {
   .notification-heading h2 {
     font-size: 14px;
   }
+}
+
+
+/* polish */
+.mark-all-button { color: var(--qb-primary-text, #453d89); border-color: var(--qb-border, #d9d8f4); background: var(--qb-surface, #fff); }
+.mark-all-button:hover:not(:disabled) { background: var(--qb-surface-soft, #faf8fc); }
+.category-label { color: var(--qb-primary-text, #453d89); background: var(--qb-surface-soft, #eeeeff); border: 1px solid var(--qb-border, #e7e7ef); }
+.notification-row.is-unread { background: color-mix(in srgb, var(--qb-primary, #5b5ce2) 6%, var(--qb-surface, #fff)); }
+.open-link { color: var(--qb-primary-text, #453d89); font-weight: 700; font-size: 13px; text-decoration: none; }
+.open-link:hover { text-decoration: underline; }
+
+html[data-theme="dark"] .notifications-section { box-shadow: none; }
+html[data-theme="dark"] .notification-row:hover { background: rgba(255,255,255,0.03); }
+html[data-theme="dark"] .notification-row.is-unread { background: rgba(124,110,230,0.10); }
+html[data-theme="dark"] .category-label { background: rgba(124,110,230,0.16); color: #d8d0ff; border-color: rgba(124,110,230,0.25); }
+html[data-theme="dark"] .mark-all-button,
+html[data-theme="dark"] .read-button,
+html[data-theme="dark"] .error-box button { background: var(--qb-surface-soft, #1b1826); color: var(--qb-text, #f8f6fc); border-color: var(--qb-border, #2d2938); }
+
+@media (max-width: 768px) {
+  .notification-row { grid-template-columns: 8px minmax(0,1fr); gap: 12px; padding: 16px 14px; }
+  .notification-actions { grid-column: 2; justify-content: flex-start; }
+  .notification-heading h2 { font-size: 14px; }
 }
 
 </style>

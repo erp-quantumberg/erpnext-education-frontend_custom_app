@@ -375,7 +375,7 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   font-size: 24px;
   font-weight: 800;
 }
@@ -448,7 +448,7 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   color: #fff;
   font-weight: 800;
 }
@@ -608,7 +608,7 @@ export default {
   margin-top: 6px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #3f3880, #5b52a8);
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;

@@ -4,6 +4,8 @@
     v-bind:class="{ 'portal-shell-embedded': isEmbedded, 'portal-shell-embedded-page': isEmbeddedDashboard }"
   >
     <Sidebar v-if="!isEmbedded" ref="portalSidebar" />
+    <MobileAppHeader v-if="!isEmbedded" />
+    <MobileBottomBar v-if="!isEmbedded" />
 
     <main
       class="portal-content"
@@ -30,11 +32,15 @@
 
 <script>
 import Sidebar from '@/components/Sidebar.vue'
+import MobileAppHeader from '@/components/MobileAppHeader.vue'
+import MobileBottomBar from '@/components/MobileBottomBar.vue'
 
 export default {
   name: 'PortalShell',
   components: {
     Sidebar,
+    MobileAppHeader,
+    MobileBottomBar,
   },
   provide() {
     var self = this
@@ -85,6 +91,10 @@ export default {
   },
   mounted() {
     var self = this
+    document.body.classList.add('student-portal')
+    this.hideFrontendBot()
+    this._botObserver = new MutationObserver(function() { self.hideFrontendBot() })
+    this._botObserver.observe(document.body, { childList: true, subtree: true })
     this.syncEmbeddedDocument()
     this.removeBeforeHook = this.$router.beforeEach(function () {
       self.routeLoading = true
@@ -95,6 +105,14 @@ export default {
     })
   },
   methods: {
+    hideFrontendBot() {
+      var nodes = document.querySelectorAll('[class*="qagent"], [id*="qagent"], .frappe-assistant-widget, .assistant-widget, #frappe-assistant')
+      nodes.forEach(function(node) {
+        if (node && node.style) {
+          node.style.setProperty('display', 'none', 'important')
+        }
+      })
+    },
     syncEmbeddedDocument() {
       var root = document.documentElement
       if (this.isEmbeddedDashboard) {
@@ -105,6 +123,11 @@ export default {
     },
   },
   beforeUnmount() {
+    document.body.classList.remove('student-portal')
+    if (this._botObserver) {
+      this._botObserver.disconnect()
+      this._botObserver = null
+    }
     document.documentElement.removeAttribute('data-embedded-dashboard')
     if (this.removeBeforeHook) {
       this.removeBeforeHook()

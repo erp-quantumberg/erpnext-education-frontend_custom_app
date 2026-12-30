@@ -80,7 +80,7 @@ html[data-theme="dark"] .voice-recorder {
 }
 .record-send {
   border: none;
-  background: linear-gradient(105deg, #453D89, #C8499A);
+  background: linear-gradient(135deg, #453D89, #C8499A);
   color: #ffffff;
 }
 </style>
